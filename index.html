@@ -1,0 +1,1074 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>移动全球通机场贵宾厅查询</title>
+<style>
+  :root{
+    --bg:#eef1f5; --card:#ffffff; --ink:#1a2233; --muted:#5b6577; --line:#dde3ec;
+    --side-bg:#14213a; --side-ink:#e8edf6; --side-muted:#93a3bf; --side-line:#26365a;
+    --accent:#b7791f; --accent-soft:#fdf3e0; --gold:#e8a317;
+    --good:#157347; --good-soft:#e6f4ec; --warn:#9a5b00; --warn-soft:#fdf3e0;
+    --chip:#eef1f5; --bar-track:#e3e8f0;
+    --shadow:0 1px 3px rgba(20,33,58,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d1220; --card:#171f33; --ink:#e8edf6; --muted:#9aa7bf; --line:#273350;
+      --side-bg:#0a101f; --side-ink:#e8edf6; --side-muted:#7e8dab; --side-line:#1d2a47;
+      --accent:#e0a93e; --accent-soft:#2c2412; --gold:#e8a317;
+      --good:#4cc38a; --good-soft:#12291d; --warn:#e0a93e; --warn-soft:#2c2412;
+      --chip:#1f2a44; --bar-track:#273350;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:var(--bg); color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  button{font:inherit; cursor:pointer; min-height:36px}
+  .layout{display:flex; height:100dvh}
+
+  /* ---------- 左侧栏 ---------- */
+  .sidebar{
+    width:264px; flex:0 0 264px; height:100%;
+    background:var(--side-bg); color:var(--side-ink);
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    z-index:40;
+  }
+  .side-title{font-size:17px; font-weight:700; line-height:1.4; margin:0 4px 4px}
+  .side-sub{font-size:12.5px; color:var(--side-muted); margin:0 4px 22px; line-height:1.5}
+  .side-label{font-size:12px; font-weight:600; letter-spacing:.08em; color:var(--side-muted); margin:18px 4px 8px}
+  .side-label:first-of-type{margin-top:0}
+  .search-wrap{position:relative; margin-bottom:8px}
+  .city-search{
+    width:100%; border:1px solid var(--side-line); border-radius:10px;
+    background:rgba(255,255,255,.08); color:var(--side-ink);
+    padding:11px 38px 11px 12px; font-size:15px; outline:none;
+    -webkit-appearance:none; appearance:none;
+  }
+  .city-search::placeholder{color:var(--side-muted)}
+  .city-search:focus{border-color:rgba(232,163,23,.65); background:rgba(255,255,255,.13)}
+  .search-clear{
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    width:32px; height:32px; min-height:32px; padding:0;
+    border:none; border-radius:8px; background:transparent;
+    color:var(--side-muted); font-size:17px; line-height:1; display:none;
+  }
+  .search-clear.show{display:block}
+  .search-clear:hover{background:rgba(255,255,255,.1); color:var(--side-ink)}
+  .search-hint{font-size:12px; color:var(--side-muted); margin:0 4px 10px; min-height:16px}
+  .search-empty{
+    border:1px dashed var(--side-line); border-radius:10px;
+    padding:14px 12px; margin:0 0 6px;
+    font-size:13.5px; line-height:1.7; color:var(--side-muted);
+  }
+  .city-btn,.airport-btn{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    width:100%; text-align:left; border:1px solid transparent; border-radius:10px;
+    background:transparent; color:var(--side-ink); padding:10px 12px; margin-bottom:6px;
+  }
+  .city-btn{font-size:16px; font-weight:600}
+  .city-btn .cnt{font-size:12px; font-weight:400; color:var(--side-muted)}
+  .city-btn:hover,.airport-btn:hover{background:rgba(255,255,255,.06)}
+  .city-btn[aria-pressed="true"]{background:rgba(232,163,23,.16); border-color:rgba(232,163,23,.45)}
+  .airport-btn{flex-direction:column; align-items:flex-start; gap:2px; padding:11px 12px}
+  .airport-btn .an{font-size:14.5px; font-weight:600; line-height:1.4}
+  .airport-btn .am{font-size:12px; color:var(--side-muted); line-height:1.5}
+  .airport-btn[aria-pressed="true"]{background:#fff; color:#14213a}
+  .airport-btn[aria-pressed="true"] .am{color:#5b6577}
+  .side-note{
+    margin-top:24px; padding:12px; border:1px solid var(--side-line); border-radius:10px;
+    font-size:12.5px; line-height:1.7; color:var(--side-muted);
+  }
+  .side-note b{color:var(--side-ink)}
+  .backdrop{display:none}
+
+  /* ---------- 右侧 ---------- */
+  .main{
+    flex:1; min-width:0; height:100%;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:22px 26px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .main-inner{max-width:880px; margin:0 auto}
+  .drawer-btn{
+    display:none; align-items:center; gap:8px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:10px; padding:8px 14px; font-size:14px; font-weight:600; margin-bottom:14px;
+  }
+  .airport-head h1{font-size:24px; margin:0 0 6px; line-height:1.3}
+  .airport-head .meta{font-size:13.5px; color:var(--muted); line-height:1.6}
+  .reco{
+    margin-top:16px; background:var(--side-bg); color:#f2f5fb;
+    border-radius:14px; padding:16px 18px;
+  }
+  @media (prefers-color-scheme: dark){ .reco{background:#1b2742} }
+  .reco .rk{font-size:12px; font-weight:700; letter-spacing:.1em; color:var(--gold); margin-bottom:6px}
+  .reco .rt{font-size:16.5px; font-weight:600; line-height:1.65}
+  .reco .rt b{color:#ffd97a}
+
+  .filters{
+    position:sticky; top:-22px; z-index:10;
+    display:flex; flex-wrap:wrap; align-items:center; gap:8px;
+    background:var(--bg); padding:14px 0 10px; margin-top:6px;
+  }
+  .filter-btn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    border-radius:999px; padding:7px 16px; font-size:14px;
+  }
+  .filter-btn[aria-pressed="true"]{background:var(--ink); color:var(--bg); border-color:var(--ink); font-weight:600}
+  .filter-count{font-size:13px; color:var(--muted); margin-left:auto}
+
+  .cards{display:flex; flex-direction:column; gap:14px; margin-top:4px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; box-shadow:var(--shadow)}
+  .card-top{display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap}
+  .card-name{font-size:18px; font-weight:700; line-height:1.35; margin:0}
+  .rank{
+    display:inline-block; vertical-align:2px; margin-right:8px;
+    font-size:12px; font-weight:700; color:var(--accent);
+    background:var(--accent-soft); border-radius:6px; padding:2px 7px;
+  }
+  .stars-wrap{text-align:right; flex:0 0 auto}
+  .stars{position:relative; display:inline-block; font-size:19px; line-height:1; letter-spacing:2px; color:var(--bar-track)}
+  .stars .fill{position:absolute; left:0; top:0; overflow:hidden; white-space:nowrap; color:var(--gold)}
+  .stars-num{font-size:13px; font-weight:700; margin-top:4px}
+  .stars-num .of{color:var(--muted); font-weight:400}
+  .unrated{font-size:13.5px; color:var(--muted); font-weight:600; padding-top:2px}
+
+  .badges{display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 12px}
+  .badge{font-size:12.5px; font-weight:600; border-radius:6px; padding:3px 9px; background:var(--chip); color:var(--muted)}
+  .badge.meal{background:var(--good-soft); color:var(--good)}
+  .badge.land{background:var(--warn-soft); color:var(--warn)}
+
+  .facts{display:grid; grid-template-columns:64px 1fr; gap:5px 12px; font-size:14px; line-height:1.65}
+  .facts dt{color:var(--muted); font-weight:600; white-space:nowrap}
+  .facts dd{margin:0}
+  .intro{font-size:14.5px; line-height:1.75; margin:12px 0 0}
+  .warn-box{
+    margin-top:12px; background:var(--warn-soft); color:var(--warn);
+    border-radius:10px; padding:10px 13px; font-size:13.5px; line-height:1.65; font-weight:600;
+  }
+
+  .scores{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:10px 16px;
+    margin-top:14px; padding-top:14px; border-top:1px solid var(--line);
+  }
+  .score .sl{display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:5px}
+  .score .sl b{color:var(--ink); font-size:13px}
+  .score .track{height:6px; border-radius:3px; background:var(--bar-track); overflow:hidden}
+  .score .bar{height:100%; border-radius:3px; background:var(--gold)}
+  .score .un{font-size:12.5px; color:var(--muted)}
+  .basis{font-size:12.5px; color:var(--muted); line-height:1.7; margin:12px 0 0}
+  .rev-btn{
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:12px; border:1px solid var(--line); background:var(--chip); color:var(--ink);
+    border-radius:999px; padding:6px 14px; font-size:13px; font-weight:600; min-height:34px;
+  }
+  .rev-btn .arr{font-size:11px; color:var(--muted)}
+  .rev-box{
+    margin-top:10px; background:var(--chip); border-radius:10px; padding:11px 14px;
+  }
+  .rev-box[hidden]{display:none}
+  .rev-item{font-size:13.5px; line-height:1.7; margin:0}
+  .rev-item + .rev-item{margin-top:6px; padding-top:6px; border-top:1px solid var(--line)}
+
+  .empty{padding:36px 0; text-align:center; color:var(--muted); font-size:14.5px}
+  .footnotes{margin-top:22px; font-size:13px; color:var(--muted); line-height:1.8}
+  .footnotes p{margin:0 0 6px}
+  .footnotes .src{border-top:1px solid var(--line); padding-top:14px; margin-top:14px}
+
+  @media (max-width:760px){
+    .sidebar{
+      display:none;
+      position:fixed; left:0; top:0; width:272px; flex-basis:272px;
+      box-shadow:0 0 40px rgba(0,0,0,.35);
+    }
+    .sidebar.open{display:block}
+    .backdrop{
+      display:none; position:fixed; inset:0; background:rgba(10,16,31,.5); z-index:30;
+    }
+    .backdrop.show{display:block}
+    .main{padding:16px 14px calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)))}
+    .drawer-btn{display:inline-flex}
+    .airport-head h1{font-size:21px}
+    .filters{top:-16px}
+    .card{padding:15px}
+    .scores{grid-template-columns:repeat(2,1fr)}
+    .facts{grid-template-columns:56px 1fr}
+    .stars-wrap{text-align:left}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="选择城市和机场">
+    <p class="side-title">全球通机场贵宾厅</p>
+    <p class="side-sub">移动全球通出行礼遇可用厅，按城市和机场查推荐与星级。</p>
+    <p class="side-label">城市</p>
+    <div class="search-wrap">
+      <input class="city-search" id="citySearch" type="text" inputmode="search"
+             placeholder="搜索城市 / 机场 / 代码" aria-label="搜索城市、机场名或机场三字代码"
+             autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button class="search-clear" id="searchClear" aria-label="清空搜索">×</button>
+    </div>
+    <p class="search-hint" id="searchHint" aria-live="polite"></p>
+    <div id="cityList"></div>
+    <p class="side-label">机场</p>
+    <div id="airportList"></div>
+    <div class="side-note">
+      <b>怎么用：</b>先搜索或选城市，再选机场，右侧先给推荐结论，再列全部厅。<br>
+      次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。
+    </div>
+  </aside>
+  <div class="backdrop" id="backdrop"></div>
+
+  <main class="main" id="main">
+    <div class="main-inner">
+      <button class="drawer-btn" id="drawerBtn" aria-expanded="false" aria-controls="sidebar">☰ 选城市 / 机场</button>
+      <div id="content"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* 名单只列全球通截图内厅；星级按网上真实搜索评定（官方/航司/银行指引、飞客实测、Priority Pass 会员评分），无网上实测证据不打分 */
+var DATA = [
+  {
+    city: "北京",
+    airports: [
+      {
+        name: "北京首都国际机场", code: "PEK",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T3 国内选 <b>国航两舱休息室</b>；T3 国际吃饭选 <b>BGS</b>、淋浴选 <b>国航公务舱</b>、睡觉选 <b>悦宿怡雅</b>（吃饭别选它）；T2 国内选 <b>海航金鹏阁</b>（川航无网上实测、不打分）；T2 国际 09:00–21:00 选 <b>国航</b>，夜间选 <b>BGS</b>。",
+        footnotes: ["航司厅能否用全球通核销，以移动 APP 核销和现场接待为准，进厅前先确认。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"BGS 头等、公务舱休息室（T3 国际）", total:4, scores:{meal:4,env:4,fac:4,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T3，E19 登机口附近", hours:"24 小时", meal:"正餐：现煮面吧加热食自助，供餐时段以现场为准", intro:"T3 国际吃饭首选，面吧加自助，还有淋浴和按摩椅。", basis:"Priority Pass 会员评分 3.9（2026-12-16 查）；现煮面吧、淋浴", reviews:["Priority Pass 会员评分 3.9（2026-12-16 查）。","网上评价：现煮面吧加热食自助，有淋浴和按摩椅。"] },
+          { name:"国航公务舱休息室（T3 国际）", total:4, scores:{meal:4,env:4,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T3，E 区安检后右侧约 100 米，扶梯上二层浮岛", hours:"06:00–22:00", meal:"正餐：热食自助，供餐时段未核实", intro:"面积大，有淋浴。自助和淋浴都想要时选它。", warn:"供餐时段未核实，进厅前向前台确认。", basis:"网上审计（2026-12-16）：热食自助、淋浴；无口碑评分，总分封顶 4 星。", reviews:["网上无口碑评分；热食自助加淋浴，供餐时段未核实。"] },
+          { name:"国航两舱休息室（T3 国内）", total:4, scores:{meal:4,env:3,fac:4,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3，C 区 C19–37 登机口，左侧扶梯上一层浮岛", hours:"06:00–22:00", meal:"正餐加现煮牛肉面、馄饨", intro:"T3 国内首选，餐好位置好，缺点是饭点人多。", basis:"网上审计（2026-12-16）：现煮牛肉面、馄饨，饭点人多。", reviews:["网上评价：餐好位置好，现煮牛肉面是亮点；缺点是饭点人多。"] },
+          { name:"海航金鹏阁休息室", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2，33 号登机口附近", hours:"首班起飞前 90 分钟 – 最晚航班", meal:"正餐：早中晚热食，有牛肉面", intro:"T2 国内首选，有全球通实测可进。", basis:"Priority Pass 会员评分 4.2（2026-12-16 查）；全球通实测可进", reviews:["Priority Pass 会员评分 4.2（2026-12-16 查）。","早中晚热食，有牛肉面；全球通实测可进。"] },
+          { name:"国航头等舱公务舱休息室（T2 国际）", total:4, scores:{meal:4,env:3.5,fac:4,loc:4.5}, type:"国际", side:"安检后", mealTag:true, loc:"T2，安检后右侧直行 50 米", hours:"09:00–21:00", meal:"正餐：热食自助，近期供餐时段未核实", intro:"T2 国际白天首选，位置离安检近。", warn:"近期供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.1（2026-12-16 查）；热食自助，离安检近", reviews:["Priority Pass 会员评分 4.1（2026-12-16 查）。","位置离安检近，白天可用。"] },
+          { name:"悦宿怡雅休息室", total:3.5, scores:{meal:1.5,env:4.5,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T3，E10 登机口对面", hours:"24 小时", meal:"无正餐：餐食另收费，只有坚果、蛋糕", intro:"睡觉厅，有客房和躺椅。睡觉选它，吃饭别选。", warn:"餐食另收费，只有坚果、蛋糕，别按正餐预期。", basis:"网上审计（2026-12-16）：睡觉厅，餐食另收费、只有坚果蛋糕。", reviews:["网上评价：睡觉休息条件好；餐食另收费，只有坚果、蛋糕，吃饭别选它。"] },
+          { name:"国航会员休息室（T3 国内）", total:3.5, scores:{meal:4,env:2.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3，C 区 C19–38 登机口，左侧扶梯上一层", hours:"06:00–21:00", meal:"正餐", intro:"与两舱厅同在浮岛，高峰拥挤。两舱满客时的备选。", basis:"网上审计（2026-12-16）：正餐，高峰人满。", reviews:["网上评价：有正餐，但高峰人满、拥挤。"] },
+          { name:"BGS 头等、公务舱休息室（T2 国际）", total:3.5, scores:{meal:3,env:3,fac:3.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T2，5 号闸口旁", hours:"24 小时", meal:"有热食，近期供餐时段未核实", intro:"胜在 24 小时，T2 国际夜间航班选它。", warn:"近期供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.7（2026-12-16 查）；24 小时，有热食", reviews:["Priority Pass 会员评分 3.7（2026-12-16 查）。","胜在 24 小时，夜间航班可用。"] },
+          { name:"川航休息室（T2）", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检后", mealTag:null, loc:"T2，34 号登机口附近", hours:"首班起飞前 90 分钟 – 末班", meal:"餐食未核实", intro:"无网上独立实测，不打分；餐食和接待进厅前确认。", warn:"无网上实测证据，进厅前先确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      },
+      {
+        name: "北京大兴国际机场", code: "PKX",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内吃饭选 <b>CHUM 嘉宾国内</b>（饭点可能找不到座）、休息选 <b>BCS 国内</b>，乘南航也可去 <b>南航国内 2 号</b>；国际吃饭选 <b>南航国际</b>（限南航承运），非南航选 <b>BCS 国际</b>（淋浴收费）；CHUM 国际、78 / 79 无网上实测、不打分，78 / 79 只图快速安检。",
+        footnotes: ["南航厅限南航及旗下承运航班，全球通核销以移动 APP 和现场接待为准。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"南航国际休息室", total:4.5, scores:{meal:4.5,env:4.5,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"主航站楼国际出发 4 层，海关安检后右侧 50 米", hours:"随南航航班", meal:"正餐，非正餐时段也有热食", intro:"国际吃饭首选，1828㎡。限南航及旗下承运。", warn:"限南航及旗下承运航班，非南航不要选。", basis:"网上审计（2026-12-16）：正餐，非正餐时段也有热食；限南航及旗下承运。", reviews:["网上评价：国际吃饭首选，非正餐时段也有热食；限南航承运。"] },
+          { name:"CHUM 嘉宾国内休息室", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"主航站楼二层，A100–A105 登机口附近左侧浮岛，全球通专属休息区", hours:"以移动 APP 显示为准（开放时间口径有冲突）", meal:"正餐：三餐加面档、蒸点，06:30–22:30 全天供应", intro:"国内吃饭选它，全天有热食；飞客实测称减配、饭点找不到座。", warn:"开放时间口径冲突，以移动 APP 当天显示为准；饭点可能找不到座。", basis:"飞客实测（2025-02-21）：减配，饭点找不到座。", reviews:["飞客实测（2025-02-21）：减配了，饭点找不到座。","全天有热食、三餐加面档。"] },
+          { name:"BCS 国内休息室", total:4, scores:{meal:4,env:4.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"主航站楼二层，C 指廊爱马仕店铺上方浮岛", hours:"04:00–23:00", meal:"正餐加全天面档", intro:"国内休息选它，面积大、安静。", basis:"网上审计（2026-12-16）：正餐加全天面档。", reviews:["网上评价：面积大、安静，正餐加全天面档。"] },
+          { name:"BCS 国际休息室", total:4, scores:{meal:4,env:4.5,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"主航站楼三层，E 指廊登机口尽头浮岛", hours:"24 小时", meal:"正餐：现制自助热餐", intro:"非南航国际首选，安静开阔；淋浴收费，步行远。", warn:"淋浴收费，进厅前确认价格。", basis:"网上审计（2026-12-16）：现制自助热餐，淋浴收费。", reviews:["网上评价：安静开阔、现制自助热餐；淋浴收费，步行远。"] },
+          { name:"南航国内 2 号休息室", total:4, scores:{meal:4,env:4.5,fac:4.5,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"主航站楼 B 指廊 33 号登机口旁", hours:"05:00–22:00", meal:"正餐", intro:"人少安静，有淋浴，但步行远。限南航承运。", warn:"限南航承运航班。", basis:"网上审计（2026-12-16）：人少安静，有淋浴；限南航承运。", reviews:["网上评价：人少安静、有淋浴；步行远，限南航承运。"] },
+          { name:"南航国内 3 号休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"主航站楼出发 3 层，安检后右侧 50 米", hours:"05:00–22:00", meal:"正餐，供餐时段长，无现煮面档", intro:"离安检最近，限南航承运。", warn:"限南航承运航班。", basis:"网上审计（2026-12-16）：离安检最近，无现煮面档；限南航承运。", reviews:["网上评价：离安检最近；无现煮面档，限南航承运。"] },
+          { name:"东海旅客休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"主航站楼，E80–E98 登机口附近", hours:"24 小时", meal:"正餐三餐", intro:"24 小时、有淋浴，排在国际厅后面。", basis:"网上审计（2026-12-16）：24 小时，正餐三餐，有淋浴。", reviews:["网上评价：24 小时、正餐三餐、有淋浴，排在其他国际厅后面。"] },
+          { name:"CHUM 嘉宾国际休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检后", mealTag:null, loc:"主航站楼 E 指廊 E80 登机口附近，全球通专属休息区", hours:"06:30–22:30", meal:"餐食未核实", intro:"无网上实测，不打分；有淋浴，位置比 BCS 国际近。", warn:"供餐时段未核实，进厅前确认。", basis:"无网上实测证据，未核实不打分（审计上限 3.5 星）。" },
+          { name:"CHUM 嘉宾 78 休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"主航站楼出发层 3 层 8 号门内，44 号安检通道旁", hours:"06:30–22:30", meal:"无正餐，只有小食", intro:"只图快速安检通道，别为吃饭去。", basis:"无网上实测证据，未核实不打分。" },
+          { name:"CHUM 嘉宾 79 休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"主航站楼三层 11 号门内，01 号安检通道旁", hours:"06:30–22:30", meal:"无正餐，无热食", intro:"只图快速安检通道，别为吃饭去。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "上海",
+    airports: [
+      {
+        name: "上海虹桥国际机场", code: "SHA",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T2 吃饭看航司：吉祥去 <b>V6</b>、南航去 <b>V26</b>、其他航司去 <b>V1</b>（人满）；T1 国际选 <b>V03</b>，T1 国内只有 <b>6 号约会点</b>，但热食存疑、还在安检前。",
+        footnotes: ["V6 限吉祥承运、V26 限南航及旗下承运，全球通核销以移动 APP 和现场接待为准。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"吉祥航空 V6 休息室", total:4.5, scores:{meal:4.5,env:4.5,fac:4.5,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T2，38 号登机口对面", hours:"05:30–22:00", meal:"正餐加全时段面档：小馄饨、葱油拌面", intro:"虹桥餐食最强，800㎡、210 席，有淋浴。限吉祥承运。", warn:"限吉祥承运航班，非吉祥不要选。", basis:"网上审计（2026-12-16）：全时段面档小馄饨、葱油拌面，有淋浴；限吉祥承运。", reviews:["网上评价：虹桥餐食最强，全时段面档，有淋浴；限吉祥承运。"] },
+          { name:"V03 休息室", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T1，安检后乘扶梯至四层", hours:"06:00 – 当日航班结束", meal:"正餐加面档，06:30–20:30", intro:"T1 国际首选。", basis:"Priority Pass 会员评分 4.0（514 条，2026-12-16 查）；正餐加面档", reviews:["Priority Pass 会员评分 4.0，共 514 条会员评价（2026-12-16 查）。","正餐加面档，06:30–20:30。"] },
+          { name:"V26 南航明珠俱乐部", total:4, scores:{meal:4,env:4,fac:4,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2，安检后向右直行，50–54 号登机口对面", hours:"06:20 – 航班结束", meal:"正餐：自助三餐，冷热食", intro:"南航航班选它。限南航及旗下承运。", warn:"限南航及旗下承运航班。", basis:"Priority Pass 会员评分 4.3（2026-12-16 查）；自助三餐；限南航及旗下承运", reviews:["Priority Pass 会员评分 4.3（2026-12-16 查）。","自助三餐冷热食；限南航承运。"] },
+          { name:"V1 头等舱休息室", total:3.5, scores:{meal:3.5,env:3,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2，26 号登机口对面，乘电梯至 2 楼", hours:"05:30 – 当日航班结束", meal:"有热食，以面、炒饭、例汤为主，非完整自助", intro:"全航司通用，位置最好；飞客实测称人满。非吉祥、南航选它。", basis:"飞客实测（2025-06-20）：评价最差，人满。", reviews:["飞客实测（2025-06-20）：虹桥几个厅里评价最差，人满。","位置最好、全航司通用，热食以面、炒饭、例汤为主。"] },
+          { name:"6 号约会点", total:3, scores:{meal:2.5,env:3,fac:3,loc:2.5}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"T1 陆侧，5 号入口进入 A 大楼左侧", hours:"05:30 – 当日航班结束", meal:"热食供应存疑，茶歇时段以现场为准", intro:"T1 国内唯一选择，在安检前，吃完还要过安检。仅限 T1 国内航班。", warn:"热食供应存疑、安检前用餐，赶时间慎选，进厅前先问。", basis:"环亚官网餐时口径与网上审计冲突，热食存疑（2026-12-16 查）。", reviews:["网上审计：热食供应存疑，别按正餐预期；还在安检前。"] }
+        ]
+      },
+      {
+        name: "上海浦东国际机场", code: "PVG",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内：S2 选 <b>152 南航明珠</b>、S1 选 <b>120B</b>、T2 主楼选 <b>73 号</b>（要拼桌）、T1 主楼选 <b>9 号</b>；国际：<b>吉祥 72 号</b>餐最强（先确认全球通接待时段）、S2 选 <b>170A</b>、T1 选 <b>39 号</b>、S1 选 <b>135B</b>（暂定）；雅聚在安检前、餐食无网上证据，不打分。",
+        footnotes: ["T1 连 S1 卫星厅、T2 连 S2 卫星厅，跨航站楼、跨卫星厅的厅去不了，先看登机口在哪再选厅。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"吉祥航空 72 号休息室", total:4.5, scores:{meal:4.5,env:4.5,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T2 四楼，D73 登机口附近", hours:"24 小时", meal:"正餐加 24 小时面档", intro:"浦东国际餐食最强，有淋浴。", warn:"龙腾客人曾被限 18:00–次日 06:00 接待，全球通接待时段未核实，进厅前先确认。", basis:"网上审计（2026-12-16）：24 小时面档，有淋浴；全球通接待时段未核实。", reviews:["网上评价：浦东国际餐食最强，24 小时面档、有淋浴。","全球通接待时段未核实，进厅前先确认。"] },
+          { name:"152 南航明珠休息室", total:4.5, scores:{meal:4.5,env:4.5,fac:4.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"S2 卫星厅 4 层，H190 登机口楼上", hours:"05:30 – 航班结束", meal:"正餐：面档全天，有铁板烧", intro:"S2 国内首选，1467㎡、可容 260 人，有全球通实测可进。", basis:"Priority Pass 会员评分 4.7（2026-12-16 查）；面档全天、有铁板烧，全球通实测可进", reviews:["Priority Pass 会员评分 4.7（2026-12-16 查）。","面档全天、有铁板烧；全球通实测可进。"] },
+          { name:"候机室 170A", total:4.5, scores:{meal:4,env:4.5,fac:4.5,loc:3}, type:"国际", side:"安检后", mealTag:true, loc:"S2 卫星厅，到达捷运站台后乘电梯或扶梯至 4 楼左转直行", hours:"06:00 – 当日航班结束", meal:"正餐加面档", intro:"S2 国际首选，安静，有淋浴。", basis:"Priority Pass 会员评分 4.3（374 条，2026-12-16 查）；正餐加面档，安静，有淋浴", reviews:["Priority Pass 会员评分 4.3，共 374 条会员评价（2026-12-16 查）。","安静，有淋浴。"] },
+          { name:"候机室 120B", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"S1 卫星厅，站台乘电梯上 2 楼", hours:"06:00 – 当日航班结束", meal:"正餐加面档", intro:"S1 国内首选。", basis:"Priority Pass 会员评分 4.2（376 条，2026-12-16 查）；正餐加面档", reviews:["Priority Pass 会员评分 4.2，共 376 条会员评价（2026-12-16 查）。"] },
+          { name:"39 号头等舱休息室", total:4, scores:{meal:4,env:3.5,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T1，安检 10–11 通道中间乘电梯上 4 楼", hours:"06:00 – 当日航班结束", meal:"正餐加面档", intro:"T1 国际首选，有淋浴。", basis:"Priority Pass 会员评分 3.8（2026-12-16 查）；正餐加面档，有淋浴", reviews:["Priority Pass 会员评分 3.8（2026-12-16 查）。","有淋浴。"] },
+          { name:"候机室 190", total:4, scores:{meal:4,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"S2 卫星厅，捷运站台 4 楼", hours:"04:30–23:00", meal:"正餐加面档", intro:"S2 国内备选，高峰人满。", basis:"Priority Pass 会员评分 4.3（2026-12-16 查）；正餐加面档，高峰人满", reviews:["Priority Pass 会员评分 4.3（2026-12-16 查）。","高峰人满。"] },
+          { name:"73 号头等舱休息室", total:3.5, scores:{meal:4,env:2.5,fac:2.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2，73 号与 75 号登机口中间，安检后乘电梯下楼右转直行约 100 米", hours:"06:00 – 当日航班结束", meal:"正餐", intro:"T2 主楼国内选它，位置方便；环境设施一般，要拼桌。", basis:"Priority Pass 会员评分 3.2（2026-12-16 查）；要拼桌", reviews:["Priority Pass 会员评分 3.2（2026-12-16 查）。","网上评价：位置方便，但环境设施一般、要拼桌。"] },
+          { name:"69 号休息室", total:3.5, scores:{meal:4,env:3,fac:3.5,loc:4.5}, type:"国际", side:"安检后", mealTag:true, loc:"T2 四楼，69 号登机口附近", hours:"06:00 – 当日航班结束", meal:"正餐加苏式细面", intro:"T2 国际备选，高峰爆满。", basis:"Priority Pass 会员评分 3.8（2026-12-16 查）；正餐加苏式细面，高峰爆满", reviews:["Priority Pass 会员评分 3.8（2026-12-16 查）。","高峰爆满。"] },
+          { name:"9 号头等舱休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T1，安检后右转直行约 350 米，9 号登机口旁乘电梯下至 2 层", hours:"06:00 – 当日航班结束", meal:"正餐加面档", intro:"T1 主楼国内首选。", basis:"Priority Pass 会员评分 3.3（2026-12-16 查）；正餐加面档", reviews:["Priority Pass 会员评分 3.3（2026-12-16 查）。"] },
+          { name:"候机室 135B", total:3.5, scores:{meal:4,env:3.5,fac:3,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"S1 卫星厅，135B 登机口附近", hours:"06:00 – 当日航班结束", meal:"正餐加面档", intro:"S1 国际首选，无淋浴。", basis:"网上审计暂定 3.5 星（2026-12-16），证据有限，进厅前确认。", reviews:["网上证据有限，暂定 3.5 星；无淋浴。"] },
+          { name:"雅聚休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检前", mealTag:null, landside:true, loc:"T2 航站楼禁区外，遨途酒店 7 层", hours:"10:00–22:00", meal:"餐食未核实（套餐说法无网上证据）", intro:"在安检前，环境雅致，有快速安检通道；餐食无网上证据，不打分。", warn:"安检前用餐，吃完还要过安检，赶时间慎选。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "广州",
+    airports: [
+      {
+        name: "广州白云国际机场", code: "CAN",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T3 国内选 <b>海航 L33</b>，T2 国内选 <b>易登机</b>（热食普通），国际选 <b>T2 国际头等舱</b>，三个都管正餐。",
+        footnotes: ["全球通名单里广州只有这 3 个厅，名单外的厅不能用本权益进。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"海航休息室（L33）", total:4, scores:{meal:4.5,env:4,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3，安检后左转，B817 登机口对面", hours:"06:30–21:30", meal:"正餐：三餐加全天面档 06:30–20:00，现做肠粉", intro:"2026-05-06 新开，餐食是广州名单里最强的。", basis:"网上审计（2026-12-16）：三餐加全天面档、现做肠粉。", reviews:["网上评价：2026 年新开，餐食是广州名单里最强的，现做肠粉。"] },
+          { name:"T2 国际头等舱休息室", total:4, scores:{meal:4,env:4,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T2 国际出发控制区内，边检后直行 100 米", hours:"24 小时", meal:"正餐：冷热自助加面吧，供餐时段未核实", intro:"国际首选，淋浴需预约。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.1（2538 条，2026-12-16 查）；冷热自助加面吧，淋浴需预约", reviews:["Priority Pass 会员评分 4.1，共 2538 条会员评价（2026-12-16 查）。","淋浴需预约，供餐时段未核实。"] },
+          { name:"易登机休息室", total:4, scores:{meal:3.5,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2，安检后左转直行 50 米", hours:"06:30–21:30", meal:"正餐：07:00–09:00、11:30–13:30、17:30–19:30，另有面档", intro:"T2 国内首选，热食普通，高峰人多。", basis:"Priority Pass 会员评分 4.1（2026-12-16 查）；热食普通", reviews:["Priority Pass 会员评分 4.1（2026-12-16 查）。","网上评价：热食普通，高峰人多。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "深圳",
+    airports: [
+      {
+        name: "深圳宝安国际机场", code: "SZX",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T3 国内首选 <b>贵宾休息室 2</b>（现煮面、静音舱）；卫星厅选 <b>贵宾休息室 3-右厅</b>，左厅无独立证据未打分、左右待现场确认；国际只有 <b>国际嘉宾休息室</b>，临时围挡、只有小吃。",
+        footnotes: ["机场自营厅统一餐时：早餐 07:00–09:30、午餐 11:00–14:00、晚餐 17:00–20:00（农行《机场贵宾指引》）。", "全球通剩余次数和满客状态以移动 APP 实时显示为准。"],
+        lounges: [
+          { name:"贵宾休息室 3-右厅", total:4, scores:{meal:4.5,env:4.5,fac:4,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"卫星厅 541 号登机口上方 4 层休息区右厅", hours:"04:30 – 最晚航班结束", meal:"正餐加面档，餐时见下方说明", intro:"卫星厅吃饭休息选它，空间大，有淋浴和按摩椅。左厅无独立证据、未打分，左右以现场确认为准。", basis:"农行《机场贵宾指引》餐时口径；网上审计（2026-12-16）：正餐加面档，淋浴、按摩椅。", reviews:["网上评价：空间大，正餐加面档，有淋浴和按摩椅。"] },
+          { name:"贵宾休息室 2", total:4, scores:{meal:4,env:4.5,fac:4.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3，安检后 339 号登机口对面", hours:"04:30 – 最晚航班结束", meal:"正餐加现煮面，餐时见下方说明", intro:"T3 国内首选，有现煮面和静音舱。", basis:"飞客实测（2026-11-14）：现煮面、静音舱；餐时据农行《机场贵宾指引》。", reviews:["飞客实测（2026-11-14）：有现煮面和静音舱，T3 国内首选。"] },
+          { name:"国内嘉宾休息室", total:3.5, scores:{meal:3.5,env:3,fac:3,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3 出发层四层，安检后扶梯左侧", hours:"06:00–22:00", meal:"正餐，餐时见下方说明", intro:"T3 国内备选，人多。贵宾 2 去不了时再选。", basis:"飞客实测（2026-03-17）；餐时据农行《机场贵宾指引》。", reviews:["飞客实测（2026-03-17）有记录；人多，作 T3 国内备选。"] },
+          { name:"国际嘉宾休息室", total:3, scores:{meal:2.5,env:2.5,fac:3,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T3 国际出发大厅 308–309 登机口之间，货币兑换对面", hours:"06:00–02:00", meal:"小吃为主，餐时见下方说明", intro:"国际出发唯一选择，临时围挡区域，只有小吃，环境差、不隔音。", basis:"农行《机场贵宾指引》餐时口径；网上审计（2026-12-16）：临时围挡、小吃为主。", reviews:["网上评价：临时围挡区域，只有小吃，环境差、不隔音。"] },
+          { name:"贵宾休息室 3-左厅", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检后", mealTag:null, loc:"卫星厅 541 号登机口上方 4 层休息区左厅", hours:"04:30 – 最晚航班结束", meal:"餐食未核实（左厅无独立证据）", intro:"无独立网上证据，不打分；与右厅的左右对应待现场确认。", basis:"无网上实测证据，未核实不打分；左右厅对应待现场确认。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "杭州",
+    airports: [
+      {
+        name: "杭州萧山国际机场", code: "HGH",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T4 国内选 <b>V16</b>；T3 国内吃饭选 <b>六号厅</b>（餐食口径冲突）或 <b>9 号</b>（开放待核）；国际选 <b>V25</b>（无淋浴）；两个安检前接待中心只有小食，只图快速安检。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，六号厅截图时显示满客。", "供餐时段多未公布，以现场公示为准。"],
+        lounges: [
+          { name:"V16 贵宾休息室", total:4, scores:{meal:3.5,env:4,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T4，安检后左转约 100 米", hours:"06:30–22:00", meal:"正餐：自助加现煮面档、小馄饨，供餐时段未公布", intro:"T4 国内首选，实测评价普通；离安检约 100 米。", warn:"供餐时段未公布，以现场为准。", basis:"飞客实测（2026-07-23）：评价普通，步行约 100 米；机场官网舒适行介绍。", reviews:["飞客实测（2026-07-23）：评价普通，离安检步行约 100 米。"] },
+          { name:"国际头等舱休息室（V25）", total:4, scores:{meal:4.5,env:4,fac:3.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T4，安检后 V25 贵宾休息室", hours:"07:00–22:30", meal:"正餐：自助加禧悦小厨片儿川、小馄饨，供应时间长", intro:"国际首选，餐食最强，无淋浴。", basis:"网上审计（2026-12-16）：自助加片儿川、小馄饨，无淋浴。", reviews:["网上评价：餐食最强，自助加片儿川、小馄饨；无淋浴。"] },
+          { name:"六号厅休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3，安检后 B23 登机口对面", hours:"06:30–22:00", meal:"正餐：自助", intro:"T3 国内吃饭可选，餐食口径冲突。", warn:"餐食口径冲突，进厅前确认当天餐食。", basis:"网上审计（2026-12-16）：餐食口径冲突。", reviews:["网上评价：餐食说法口径冲突，进厅前先确认。"] },
+          { name:"9 号头等舱休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3，安检后左转约 100 米二楼", hours:"06:30–22:00", meal:"正餐：自助冷热食，供餐时段未核实", intro:"图安静选它。", warn:"开放状态待核实、供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.7（2026-12-16 查）；开放状态待核实", reviews:["Priority Pass 会员评分 3.7（2026-12-16 查）。","开放状态待核实，进厅前确认。"] },
+          { name:"3 号航站楼安检前接待中心", total:3, scores:{meal:2,env:3.5,fac:4,loc:3}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T3，13 号门进门直行到尽头，禧悦贵宾接待中心柜台", hours:"06:00–22:00", meal:"本身只有小吃", intro:"只图快速安检通道，本身只有小吃，别为吃饭去。", basis:"网上审计（2026-12-16）：本身只有小吃，无正餐。", reviews:["网上评价：本身只有小吃，只图快速安检。"] },
+          { name:"4 号航站楼安检前接待中心", total:3, scores:{meal:2,env:3.5,fac:4,loc:3}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T4，29 号门旁", hours:"06:00–22:00", meal:"无正餐，只有小食", intro:"只图快速安检通道，别为吃饭去。", basis:"网上审计（2026-12-16）：无正餐，只有小食。", reviews:["网上评价：无正餐只有小食，只图快速安检。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "天津",
+    airports: [
+      {
+        name: "天津滨海国际机场", code: "TSN",
+        verified: "2026-12-01",
+        source: "名单来源：全球通出行礼遇截图（2026-12-01）",
+        reco: "吃饭选 <b>天津航空贵宾休息室</b>，安检后唯一管正餐的厅（餐时无官网证实，先确认）；只休息、要环境好，选 <b>22 号</b>；百年马、10 号无网上实测，不打分。",
+        footnotes: ["天津带号厅普遍无正餐，只有泡面、零食和饮品，赶饭点别指望它们。", "23 号厦航厅有热餐，但不在全球通名单里，不能用本权益进，故未列入可用名单。"],
+        lounges: [
+          { name:"天津航空贵宾休息室", total:4, scores:{meal:4.5,env:4,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2，210 号登机口对面", hours:"06:00–22:00", meal:"正餐：早餐 06:30–09:00、午餐 11:30–13:30、晚餐 17:30–19:30；非饭点有小吃、泡面、三明治和饮品", intro:"全球通名单里天津安检后唯一管正餐的厅，航司自营。要吃饭就选它，饭点之外也有小食垫底。", warn:"餐时为航司供稿口径，机场和航司官网未公布，去之前向前台确认当天餐时。", basis:"中国民航网 2026-08-31 天津航空供稿餐时，机场和航司官网未证实（2026-12-01 核）。", reviews:["航司供稿口径三餐时段，官网未证实，去之前先确认当天餐时。","安检后唯一管正餐的厅。"] },
+          { name:"头等舱休息室 22", total:3.5, scores:{meal:2,env:4,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2，218 号登机口对面", hours:"约 05:30–23:15", meal:"无正餐：泡面、饼干小吃、软饮、茶咖啡、啤酒", intro:"只休息选它，天津带号厅里环境最好。设施含空调、航班信息、报刊、上网终端、电视和免费 WiFi。", basis:"Priority Pass 会员评分 3.8（53 条，2026-12-01 查），为天津带号厅最高。", reviews:["Priority Pass 会员评分 3.8，共 53 条，天津带号厅最高（2026-12-01 查）。","无正餐，只休息选它。"] },
+          { name:"头等舱休息室 15", total:3.5, scores:{meal:2,env:4,fac:4,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2，261 号登机口旁（206 号登机口附近扶梯下楼）", hours:"约 05:30–23:15", meal:"无正餐：泡面、饼干小吃、软饮、茶咖啡、啤酒", intro:"相对安静，适合想清净休息的。位置在下一层，找起来比同层厅多走一步。", basis:"Priority Pass 会员评分 3.6（38 条，2026-12-01 查）。", reviews:["Priority Pass 会员评分 3.6，共 38 条（2026-12-01 查）。"] },
+          { name:"头等舱休息室 20", total:3.5, scores:{meal:2,env:3.5,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2，216 号登机口附近", hours:"约 05:30–23:15", meal:"无正餐：小吃、泡面、软饮", intro:"有免费行李寄存和付费按摩椅。注意它在 216 旁，没有晚餐，别和 210 旁的天航厅搞混。", basis:"Priority Pass 会员评分 3.4（21 条，2026-12-01 查）。", reviews:["Priority Pass 会员评分 3.4，共 21 条（2026-12-01 查）。"] },
+          { name:"头等舱休息室 18", total:3, scores:{meal:2,env:3,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2，207 号登机口附近（龙腾口径；Priority Pass 写 223 号登机口对面，位置有出入，以现场指引为准）", hours:"04:30 起，T2 带号厅里开门最早", meal:"无正餐，无酒精饮品", intro:"胜在开门早，赶最早班机时它是带号厅里唯一的选择。", warn:"位置待复核，进厅前按移动 APP 导航确认。", basis:"Priority Pass 会员评分 3.2（56 条，2026-12-01 查）；位置待复核。", reviews:["Priority Pass 会员评分 3.2，共 56 条（2026-12-01 查）。","开门早，赶最早班机可用；位置待复核。"] },
+          { name:"头等舱休息室 13", total:3, scores:{meal:2,env:2.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2，205 号登机口附近", hours:"约 05:30–23:15", meal:"无正餐：小杯泡面不限量、小吃、软饮", intro:"靠窗沙发、无专用餐桌；有厅内洗手间。登机口就在附近时凑合用。", basis:"Priority Pass 会员评分 3.1（74 条，2026-12-16 查）；飞客实测（2025-05-30）。", reviews:["Priority Pass 会员评分 3.1，共 74 条（2026-12-16 查）。","飞客实测（2025-05-30）：小杯泡面不限量，有厅内洗手间。"] },
+          { name:"头等舱休息室 5", total:3, scores:{meal:2,env:3.5,fac:3,loc:3.5}, type:"国际", side:"安检后", mealTag:false, loc:"T2，105 号登机口附近", hours:"最早航班 – 航班结束", meal:"无正餐，小吃饮品", intro:"国际出发厅，只休息，别指望吃饭。", basis:"Priority Pass 会员评分 3.3（105 条，2026-12-16 查）；无正餐", reviews:["Priority Pass 会员评分 3.3，共 105 条（2026-12-16 查）。"] },
+          { name:"百年马烧麦", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"T2，3 楼出发层东浮岛", hours:"06:00–21:00", meal:"餐食未核实", intro:"陆侧餐厅，在安检外；无网上实测证据，不打分。时间宽裕时进厅前先确认菜单和核销。", warn:"安检前用餐，赶时间慎选——吃完还要排队过安检。", basis:"无网上实测证据，未核实不打分。" },
+          { name:"头等舱休息室（10 号）", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检后", mealTag:false, loc:"T2，117–118 号登机口对面", hours:"最早航班 – 航班结束", meal:"无正餐：泡面、零食、饮品", intro:"无网上实测证据，不打分；只适合登机口在 117 附近、就近坐一会儿。", basis:"无网上实测证据，未核实不打分。" },
+          { name:"头等舱休息室 3", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检后", mealTag:false, loc:"T2，103–104 号登机口之间，星巴克对面", hours:"最早航班 – 航班结束", meal:"未核实", intro:"国际出发厅，餐食和设施未核实，不打分。飞国际线时以移动 APP 名单和现场公示为准。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "重庆",
+    airports: [
+      {
+        name: "重庆江北国际机场", code: "CKG",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "选 <b>3 号两舱休息室</b>，餐饮区大、离安检近；登机口在 T3B 卫星厅（J / K / L / M 开头）选 <b>5 号</b>；环亚只有一份套餐、非自助。",
+        footnotes: ["重庆机场自营两舱厅统一餐食标准：分时段自助热餐加明档面条、抄手，早餐 06:30–09:00、午餐 11:30–14:00、晚餐 17:30–20:00；另有按摩椅、淋浴、啤酒红酒、水果糕点和现磨咖啡。依据：农行官网 2026 年版《机场贵宾指引》重庆江北节。", "全球通剩余次数和满客状态以移动 APP 实时显示为准，本平台不显示实时满客。"],
+        lounges: [
+          { name:"T3A 两舱休息室 3", total:4, scores:{meal:4.5,env:4.5,fac:4.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3A，36/37 号安检通道后，EFG 登机口标识处手扶梯下楼左转背后", hours:"最早航班出发前 120 分钟起", meal:"正餐：自助热餐加明档面条、抄手，早餐 06:30–09:00、午餐 11:30–14:00、晚餐 17:30–20:00", intro:"首选。餐饮区面积大，热食加现煮面档，还有茶室和重庆图书馆空港分馆；离安检最近，过安检步行不到两分钟。缺点是靠航站楼内侧，没有落地窗看飞机。", basis:"飞客实测（2025-12-26）；农行官网 2026 年版《机场贵宾指引》：自助热餐、明档面条抄手，三餐时段供应；无口碑评分，总分封顶 4 星。", reviews:["飞客实测（2025-12-26）有记录，餐饮区大、离安检近。","农行 2026 版《机场贵宾指引》：自助热餐加明档面条、抄手，早 06:30–09:00、午 11:30–14:00、晚 17:30–20:00。"] },
+          { name:"T3B 5 号头等舱休息厅", total:4, scores:{meal:4.5,env:4.5,fac:4.5,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T3B 卫星厅近 M 指廊 L4 层，坐小火车到 T3B 后乘直梯上 4 楼", hours:"最早航班 – 最晚航班", meal:"正餐：自助热餐加明档面条、抄手，早餐 06:30–09:00、午餐 11:30–14:00、晚餐 17:30–20:00", intro:"T3B 是 2025 年新开的卫星厅，设施最新。登机口在 T3B 时没得选，就它。", warn:"仅限登机口在 T3B 卫星厅（J / K / L / M 开头）的航班，登机口不在 T3B 不要选。", basis:"农行官网 2026 年版《机场贵宾指引》：自助热餐、明档面条抄手，三餐时段供应；无口碑评分，总分封顶 4 星。", reviews:["农行 2026 版《机场贵宾指引》：自助热餐加明档面条、抄手，早 06:30–09:00、午 11:30–14:00、晚 17:30–20:00。","网上无口碑评分，餐食证据来自银行指引。"] },
+          { name:"T3 国际休息厅", total:4, scores:{meal:4.5,env:4,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T3，安检后往 H 指廊步行约 200 米", hours:"最早航班出发前 120 分钟起", meal:"正餐同时段自助热餐加明档面条、抄手，另有夜宵 23:00–02:00、面档 06:30–21:00", intro:"国际出发里餐食最全的，夜里有夜宵、面档开到 21:00，红眼航班也吃得上。", basis:"农行官网 2026 年版《机场贵宾指引》：自助热餐、明档面条抄手，三餐时段供应；无口碑评分，总分封顶 4 星。", reviews:["农行 2026 版《机场贵宾指引》：自助热餐加明档面条、抄手，早 06:30–09:00、午 11:30–14:00、晚 17:30–20:00。","网上无口碑评分，餐食证据来自银行指引。"] },
+          { name:"T3A 两舱休息室 1", total:4, scores:{meal:4.5,env:4,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3A，E08 号登机口对面，一号两舱贵宾室", hours:"最早航班 – 最晚航班", meal:"正餐：自助热餐加明档面条、抄手，早餐 06:30–09:00、午餐 11:30–14:00、晚餐 17:30–20:00", intro:"管正餐，位置在 E 指廊，和 E09 对面的环亚挨着。3 号满客或登机口在 E 指廊时选它。", basis:"农行官网 2026 年版《机场贵宾指引》：自助热餐、明档面条抄手，三餐时段供应；无口碑评分，总分封顶 4 星。", reviews:["农行 2026 版《机场贵宾指引》：自助热餐加明档面条、抄手，早 06:30–09:00、午 11:30–14:00、晚 17:30–20:00。","网上无口碑评分，餐食证据来自银行指引。"] },
+          { name:"T3A 两舱休息室 2", total:4, scores:{meal:4.5,env:3.5,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3A，E09 号登机口对面", hours:"04:30–23:00", meal:"正餐：自助热餐加明档面条、抄手，早餐 06:30–09:00、午餐 11:30–14:00、晚餐 17:30–20:00；小面只有午、晚餐供应", intro:"空间大、分三个区域，有图书室、按摩区，淋浴需预约。热食相对简单，小面出彩。开门早，赶早班机占便宜。", basis:"实测报告为 2019–2021 年，设施旧于 3 号；农行官网 2026 年版《机场贵宾指引》：自助热餐、明档面条抄手，三餐时段供应；无口碑评分，总分封顶 4 星。", reviews:["实测报告为 2019–2021 年，设施旧于 3 号厅。","农行 2026 版《机场贵宾指引》：自助热餐加明档面条、抄手，早 06:30–09:00、午 11:30–14:00、晚 17:30–20:00。"] },
+          { name:"T3E 指廊环亚休息室", total:3.5, scores:{meal:3.5,env:4,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3A，E09 号登机口对面", hours:"07:00–23:00", meal:"一份润拉面套餐（拉面 / 套餐 / 炸物组合，每人限一份，分早、午、晚时段），另有三明治、小吃、咖啡、茶、软饮和酒精饮品", intro:"环亚与润拉面合作，一份套餐管一顿。跟 1 号厅挨着，1 号过了餐时、它还有套餐时段时可选。", warn:"套餐为 PP / 万事达渠道口径，全球通渠道是否含套餐，进厅前向前台确认。", basis:"环亚与润拉面合作信息及 PP / 万事达渠道说明（2026-12-16 查）：一份套餐，非自助。", reviews:["一份润拉面套餐管一顿，非自助；全球通渠道是否含套餐，进厅前确认。"] },
+          { name:"T3H 指廊环亚休息室", total:3.5, scores:{meal:3.5,env:4,fac:3.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T3A，H 指廊靠近 H02–04 号登机口", hours:"06:00–02:00（次日）", meal:"一份拉面套餐，同 E 指廊环亚（每人限一份，分早、午、晚时段）", intro:"国际出发的环亚，开到凌晨 2 点。登机口在 H 指廊、又想吃套餐时选它。", warn:"套餐为 PP / 万事达渠道口径，全球通渠道是否含套餐，进厅前向前台确认。", basis:"环亚与润拉面合作信息及 PP / 万事达渠道说明（2026-12-16 查）：一份套餐，非自助。", reviews:["一份拉面套餐管一顿，非自助；全球通渠道是否含套餐，进厅前确认。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "成都",
+    airports: [
+      {
+        name: "成都天府国际机场", code: "TFU",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "吃饭休息选 <b>川航两舱休息室</b>，睡觉选 <b>眯一会</b>；空港云享未核实，进厅前先确认。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"两舱休息室（川航）", total:4.5, scores:{meal:4.5,env:4.5,fac:4.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2，214 号登机口对面", hours:"以移动 APP 显示为准", meal:"热自助、川菜，正餐时段未核实", intro:"吃饭休息首选，热自助加川菜。", warn:"航司服务，承运限制和正餐时段进厅前确认。", basis:"飞客实测（2025-12-01）：热自助、川菜。", reviews:["飞客实测（2025-12-01）：热自助加川菜，吃饭休息首选。"] },
+          { name:"眯一会计时休息室", total:3.5, scores:{meal:"无",env:4,fac:4,loc:2.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T2 安检前，到达出口电梯处", hours:"以移动 APP 显示为准", meal:"无餐", intro:"睡眠舱，睡觉选它，别指望吃饭。", basis:"Trip.com 评价 9.0 分（826 条，2026-12-16 查）：睡眠舱，无餐。", reviews:["Trip.com 826 条评价 9.0 分：睡眠舱睡觉好，无餐。"] },
+          { name:"空港云享休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"T2 安检前，酒店大堂左侧", hours:"08:00–20:00", meal:"未核实", intro:"餐食和设施未核实，不打分。", warn:"进厅前先确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "武汉",
+    airports: [
+      {
+        name: "武汉天河国际机场", code: "WUH",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "真吃饭去 T2 的 <b>V16</b> 卡三餐时段，<b>V18</b> 餐食说法冲突、先确认；T3 国内 6 / 8 号装修关闭，吃饭别指望；国际休息选 <b>3 号</b>，1 号热食停供；接待处只图快速安检。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"V16 贵宾休息室", total:4, scores:{meal:3.5,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后 C 区，211 号登机口旁", hours:"以移动 APP 显示为准", meal:"三餐热食加面档：早餐 07:00–09:00、午餐 11:30–13:30、晚餐 17:30–19:30", intro:"真吃饭选它，卡三餐时段去。", basis:"Priority Pass 会员评分 4.1（31 条，2026-12-16 查）；三餐热食加面档，餐时为 2024 年实测口径", reviews:["Priority Pass 会员评分 4.1，共 31 条会员评价（2026-12-16 查）。","三餐热食加面档，卡时段去。"] },
+          { name:"V18 贵宾休息室", total:4, scores:{meal:3,env:3.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后 D 区，201 号登机口旁", hours:"以移动 APP 显示为准", meal:"三餐热食加面档说法冲突；开到航班结束", intro:"晚班选它，开到航班结束。", warn:"餐食说法冲突，进厅前确认当天餐食。", basis:"Priority Pass 会员评分 4.2（24 条，2026-12-16 查）；餐食说法冲突，餐时为 2024 年实测口径", reviews:["Priority Pass 会员评分 4.2，共 24 条会员评价（2026-12-16 查）。","餐食说法冲突，进厅前先确认；开到航班结束。"] },
+          { name:"8 号贵宾休息室", total:4, scores:{meal:3.5,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:null, loc:"T3 安检后 A 区，扶梯下 2 楼", hours:"以移动 APP 显示为准", meal:"装修关闭期间无餐；正常状态餐食以重开后为准", intro:"装修关闭中，重开待核实。", warn:"装修关闭，计划 2026-12-01 重开未核实；关闭期间替代 7 号，吃饭别指望。", basis:"Priority Pass 会员评分 3.9（112 条，2026-12-16 查）；装修关闭，重开待核实", reviews:["Priority Pass 会员评分 3.9，共 112 条会员评价（2026-12-16 查）。","装修关闭中，重开待核实，吃饭别指望。"] },
+          { name:"3 号贵宾休息室", total:3.5, scores:{meal:3,env:3.5,fac:3,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T3 安检后，329 号登机口对面", hours:"以移动 APP 显示为准", meal:"冷热餐，供餐时段未核实", intro:"国际休息选它。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.5（180 条，2026-12-16 查）；冷热餐，供餐时段未核实", reviews:["Priority Pass 会员评分 3.5，共 180 条会员评价（2026-12-16 查）。"] },
+          { name:"6 号贵宾休息室", total:3.5, scores:{meal:2.5,env:3.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T3 安检后 B 区，扶梯下 2 楼", hours:"以移动 APP 显示为准", meal:"装修关闭期间无正餐；替代 05 号只有小吃", intro:"装修关闭中，吃饭别指望。", warn:"装修关闭，替代 05 号只有小吃，吃饭别指望。", basis:"Priority Pass 会员评分 3.5（133 条，2026-12-16 查）；装修关闭中", reviews:["Priority Pass 会员评分 3.5，共 133 条会员评价（2026-12-16 查）。","装修关闭中，替代 05 号只有小吃。"] },
+          { name:"1 号贵宾休息室", total:3.5, scores:{meal:2.5,env:3.5,fac:3,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T3 安检后，335 号登机口对面", hours:"以移动 APP 显示为准", meal:"热食停供，只有冷餐小吃", intro:"国际备选，热食停供，别按正餐指望。", warn:"热食停供，进厅前确认是否恢复。", basis:"Priority Pass 会员评分 3.9（117 条，2026-12-16 查）；热食停供", reviews:["Priority Pass 会员评分 3.9，共 117 条会员评价（2026-12-16 查）。","热食停供中，别按正餐指望。"] },
+          { name:"VIP 接待处（T3）", total:2.5, scores:{meal:1.5,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T3 安检前，3 号门右侧", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只图快速安检，别为吃饭去。", basis:"网上审计（2026-12-16）：无正餐，只图快速安检。", reviews:["网上评价：无正餐，只图快速安检。"] },
+          { name:"01 号 VIP 接待处（T2）", total:2.5, scores:{meal:1.5,env:3,fac:3.5,loc:3.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T2 安检前，3 号门右侧", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只图快速安检，别为吃饭去。", basis:"网上审计（2026-12-16）：无正餐，只图快速安检。", reviews:["网上评价：无正餐，只图快速安检。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "西安",
+    airports: [
+      {
+        name: "西安咸阳国际机场", code: "XIY",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国际选 <b>T5 国际头等舱</b>；T5 国内选 <b>迅邦达 V29</b>；T3 迅邦达先确认 32 / 33 编号；T2 的 V22 只适合短坐。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国际头等舱休息室", total:4.5, scores:{meal:3.5,env:4.5,fac:4.5,loc:4}, type:"国际", side:"安检后", mealTag:null, loc:"T5 安检后，古建层", hours:"以移动 APP 显示为准", meal:"简餐、酒水，正餐未核实", intro:"国际首选，有淋浴；正餐未核实。", warn:"正餐未核实，进厅前确认当天餐食。", basis:"Priority Pass 会员评分 4.4（41 条，2026-12-16 查）；有淋浴，正餐未核实", reviews:["Priority Pass 会员评分 4.4，共 41 条会员评价（2026-12-16 查）。","有淋浴；正餐未核实，进厅前确认。"] },
+          { name:"迅邦达 V29 休息室", total:4, scores:{meal:4,env:4.5,fac:4,loc:3.5}, type:"国内", side:"安检前", mealTag:true, landside:true, loc:"T5 安检前，古建层", hours:"以移动 APP 显示为准", meal:"三餐正餐加全天面档", intro:"T5 国内首选，有专属安检通道，吃完直接过安检。", basis:"网上审计（2026-12-16）：三餐正餐加全天面档、专属安检通道；无量化口碑评分。", reviews:["网上无量化口碑评分；三餐正餐加全天面档，有专属安检通道。"] },
+          { name:"迅邦达 V33 休息室", total:3.5, scores:{meal:3.5,env:4,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，50–51 号登机口附近", hours:"以移动 APP 显示为准", meal:"正餐加现煮面", intro:"T3 国内吃饭选它。", warn:"路线对应 V32，编号 32 / 33 现场确认，别走错厅。", basis:"Priority Pass 会员评分 3.5（118 条，2026-12-16 查）；正餐加现煮面；编号 32 / 33 现场确认", reviews:["Priority Pass 会员评分 3.5，共 118 条会员评价（2026-12-16 查）。","编号 32 / 33 现场确认，别走错厅。"] },
+          { name:"V22 休息室", total:3, scores:{meal:2,env:3,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，9 号登机口对面", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只适合短坐，别指望吃饭。", warn:"勿与 T5 东航 V22 混淆，这是 T2 的厅。", basis:"Priority Pass 会员评分 3.7（62 条，2026-12-16 查）；无正餐", reviews:["Priority Pass 会员评分 3.7，共 62 条会员评价（2026-12-16 查）。","无正餐，只适合短坐。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "长沙",
+    airports: [
+      {
+        name: "长沙黄花国际机场", code: "CSX",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T2 国内吃饭选 <b>南航 V1</b>、其次 <b>V2</b>，安静休息选 <b>阅读书吧</b>；T1 休息选 <b>2 号</b>（有淋浴按摩）；国际 <b>18 号</b> 无热食，别指望吃饭。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"南航 V1 休息室", total:4, scores:{meal:4,env:4,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后 A 区，安检南侧", hours:"以移动 APP 显示为准", meal:"热食，正餐时段未核实", intro:"T2 国内吃饭首选。", warn:"航司限制和正餐时段进厅前确认。", basis:"Priority Pass 会员评分 4.1（50 条，2026-12-16 查）；热食，正餐时段未核实", reviews:["Priority Pass 会员评分 4.1，共 50 条会员评价（2026-12-16 查）。"] },
+          { name:"南航 V2 休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，38 号登机口旁", hours:"以移动 APP 显示为准", meal:"热食，正餐时段未核实", intro:"T2 国内吃饭第二选。", warn:"航司限制和正餐时段进厅前确认。", basis:"Priority Pass 会员评分 3.7（39 条，2026-12-16 查）；热食，正餐时段未核实", reviews:["Priority Pass 会员评分 3.7，共 39 条会员评价（2026-12-16 查）。"] },
+          { name:"18 号贵宾休息室", total:3.5, scores:{meal:2.5,env:3.5,fac:4,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T2 安检后", hours:"以移动 APP 显示为准", meal:"无热食", intro:"国际选它，无热食，别指望吃饭。", basis:"网上审计（2026-12-16）：无热食。", reviews:["网上评价：无热食，只休息。"] },
+          { name:"2 号贵宾休息室", total:3.5, scores:{meal:2.5,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T1 安检后", hours:"以移动 APP 显示为准", meal:"无热食", intro:"T1 休息选它，有酒水、按摩和淋浴；无热食。", basis:"Priority Pass 会员评分 3.4（58 条，2026-12-16 查）；有酒水、按摩、淋浴，无热食", reviews:["Priority Pass 会员评分 3.4，共 58 条会员评价（2026-12-16 查）。","有酒水、按摩和淋浴；无热食。"] },
+          { name:"阅读书吧", total:3, scores:{meal:2,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，18–30 号登机口附近", hours:"以移动 APP 显示为准", meal:"无热食", intro:"安静休息选它，别指望吃饭。", basis:"网上审计（2026-12-16）：无热食，安静。", reviews:["网上评价：安静，无热食。"] },
+          { name:"7 号贵宾休息室", total:3, scores:{meal:2,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，30 号登机口旁", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，别指望吃饭。", basis:"Priority Pass 会员评分 2.9（95 条，2026-12-16 查）；无热食", reviews:["Priority Pass 会员评分 2.9，共 95 条会员评价（2026-12-16 查）。","无热食，只休息。"] },
+          { name:"16 号贵宾休息室", total:3, scores:{meal:2,env:3,fac:3.5,loc:3}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，扶梯下楼", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：无热食，只休息。", reviews:["网上评价：无热食，只休息。"] },
+          { name:"3 号贵宾休息室", total:3, scores:{meal:2,env:3,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T1 安检后", hours:"以移动 APP 显示为准", meal:"无热食", intro:"T1 备选，只休息。", warn:"暂时关闭标注，进厅前核对开放状态。", basis:"Priority Pass 会员评分 2.9（12 条，2026-12-16 查）；暂时关闭标注", reviews:["Priority Pass 会员评分 2.9，共 12 条会员评价（2026-12-16 查）。","暂时关闭标注，进厅前核对。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "海口",
+    airports: [
+      {
+        name: "海口美兰国际机场", code: "HAK",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T2 选 <b>金鹏阁</b>（先确认海航限制，餐食有差评）；T1 吃饭选 <b>国内头等舱</b> 或 <b>易行 2</b>；国际选 <b>国际头等舱</b>；安检前易行只图快速安检。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"金鹏阁休息室", total:4.5, scores:{meal:3.5,env:4.5,fac:4.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，47 号登机口附近", hours:"以移动 APP 显示为准", meal:"冷热食，供餐时段未核实", intro:"T2 国内首选。", warn:"海航承运限制进厅前确认；餐食有差评，别按正餐高预期。", basis:"Priority Pass 会员评分 4.6（115 条，2026-12-16 查）；餐食有差评", reviews:["Priority Pass 会员评分 4.6，共 115 条会员评价（2026-12-16 查）。","餐食有差评，环境设施好、吃饭别高预期。"] },
+          { name:"国内头等舱休息室", total:4, scores:{meal:4,env:3.5,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后 A 区三楼", hours:"以移动 APP 显示为准", meal:"自助，供餐时段未核实", intro:"T1 吃饭选它，环境设施均衡；高峰拥挤。", warn:"供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：自助，高峰拥挤。", reviews:["网上评价：自助均衡，高峰拥挤。"] },
+          { name:"国际头等舱休息室", total:4, scores:{meal:3.5,env:4.5,fac:4,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T2 国际出发安检后，东侧四楼", hours:"以移动 APP 显示为准", meal:"自助，供餐时段未核实", intro:"国际选它。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.2（70 条，2026-12-16 查）；自助，供餐时段未核实", reviews:["Priority Pass 会员评分 4.2，共 70 条会员评价（2026-12-16 查）。"] },
+          { name:"易行休息室 2", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，19 号登机口对面", hours:"以移动 APP 显示为准", meal:"海南特色自助，供餐时段未核实", intro:"T1 吃饭选它，海南特色自助。", warn:"供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：海南特色自助，供餐时段未核实。", reviews:["网上评价：海南特色自助，供餐时段未核实。"] },
+          { name:"易行休息室（安检前）", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:3}, type:"国内", side:"安检前", mealTag:true, landside:true, loc:"T1 二号门东侧", hours:"以移动 APP 显示为准", meal:"冷热食", intro:"在安检前，主要图快速安检；吃完还要过安检。", basis:"网上审计（2026-12-16）：冷热食，安检前图快速安检。", reviews:["网上评价：安检前有冷热食，主要图快速安检。"] },
+          { name:"易行休息室 6", total:3, scores:{meal:2.5,env:3,fac:2.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，43 号登机口对面", hours:"以移动 APP 显示为准", meal:"冷小食，无正餐", intro:"145㎡、22 座，只有冷小食，只休息。", basis:"网上审计（2026-12-16）：145㎡、22 座，冷小食。", reviews:["网上评价：145㎡、22 座，只有冷小食。"] },
+          { name:"易行休息室 3", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"T2 安检前，6 号门附近", hours:"以移动 APP 显示为准", meal:"未核实", intro:"餐食和设施未核实，不打分。", warn:"进厅前先确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "三亚",
+    airports: [
+      {
+        name: "三亚凤凰国际机场", code: "SYX",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内选 <b>V3</b>；登机口在 216 附近选 <b>南航明珠</b>；国际按小吃预期。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"V3 头等舱候机室", total:4, scores:{meal:4.5,env:4,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 隔离区内，208 号登机口对面", hours:"根据航班时刻调整", meal:"热食：早餐 06:00–08:30、午餐 11:00–13:30、晚餐 17:00–20:00；面档全天", intro:"国内首选，面档全天，非饭点也有得吃。", basis:"Priority Pass 会员评分 4.4（16 条，2026-12-16 查）；龙腾评分 3.2，两口径并列。", reviews:["Priority Pass 会员评分 4.4（16 条），龙腾评分 3.2，两口径差得多。","面档全天，非饭点也有得吃。"] },
+          { name:"南航明珠休息室", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，216 号登机口对面楼上", hours:"05:00–22:30", meal:"正餐加面档：晚餐 17:30–20:00，面档 07:00–19:00", intro:"登机口在 216 附近选它。", warn:"航司服务，承运限制进厅前确认。", basis:"Priority Pass 会员评分 4.0（65 条，2026-12-16 查）；正餐加面档", reviews:["Priority Pass 会员评分 4.0，共 65 条会员评价（2026-12-16 查）。"] },
+          { name:"国际头等舱候机室", total:3, scores:{meal:2,env:3,fac:3,loc:3.5}, type:"国际", side:"安检后", mealTag:null, loc:"T2 隔离区内，边防检查右后方", hours:"根据航班时刻调整", meal:"正餐未核实，按小吃预期", intro:"国际唯一选择，餐食别打包票。", warn:"正餐未核实，环境分未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.3（19 条，2026-12-16 查）；环境未核实，正餐未核实", reviews:["Priority Pass 会员评分 3.3，共 19 条会员评价（2026-12-16 查）。","环境和正餐都未核实，按小吃预期。"] },
+          { name:"V1 头等舱候机室", total:2.5, scores:{meal:2,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T1 安检后，211 号登机口对面", hours:"根据航班时刻营业", meal:"无热食", intro:"只休息，别指望吃饭。", basis:"Priority Pass 会员评分 2.6（30 条，2026-12-16 查）；无热食", reviews:["Priority Pass 会员评分 2.6，共 30 条会员评价（2026-12-16 查）。","无热食，只休息。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "青岛",
+    airports: [
+      {
+        name: "青岛胶东国际机场", code: "TAO",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内 <b>凯撒 V1</b> 与 <b>山航 VIP</b> 并列，休息优先山航；V3 只有冷食，接待处只图快速安检；国际符合承运限制选 <b>国际两舱</b>，否则选 <b>VIP Club 2</b>；凯撒国际无网上证据、不打分。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国际两舱休息室", total:4, scores:{meal:4,env:4,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T1 国际三关流程后，VIP Club 休息室", hours:"08:30–14:30", meal:"热食自助", intro:"国际首选，有淋浴。", warn:"限全日空 / 国泰 / 大韩 / 釜山承运，全球通接待进厅前确认。", basis:"Priority Pass 会员评分 4.1（103 条，2026-12-16 查）；热食自助，有淋浴", reviews:["Priority Pass 会员评分 4.1，共 103 条会员评价（2026-12-16 查）。","有淋浴；承运限制进厅前确认。"] },
+          { name:"凯撒国内休息室 V1", total:4, scores:{meal:4,env:4,fac:4,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后 A 指廊，01 号登机口斜对面", hours:"05:30–22:30", meal:"自助热食加面档，供餐时段未核实", intro:"国内吃饭并列首选。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.2（79 条，2026-12-16 查）；自助热食加面档", reviews:["Priority Pass 会员评分 4.2，共 79 条会员评价（2026-12-16 查）。"] },
+          { name:"VIP 休息室（山航）", total:4, scores:{meal:4,env:3.5,fac:4.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后 4 楼", hours:"以移动 APP 显示为准", meal:"饭点正餐，有鲅鱼水饺", intro:"国内休息优先它，设施最全；吃饭也并列首选。", basis:"Priority Pass 会员评分 4.4（185 条，2026-12-16 查）；饭点正餐，有鲅鱼水饺", reviews:["Priority Pass 会员评分 4.4，共 185 条会员评价（2026-12-16 查）。","设施最全，饭点正餐有鲅鱼水饺。"] },
+          { name:"VIP Club 2", total:3.5, scores:{meal:3.5,env:3.5,fac:3.5,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T1 国际出发安检后，扶梯下 3 楼", hours:"以移动 APP 显示为准", meal:"热食加面档，供餐时段未核实", intro:"不符合国际两舱承运限制时选它。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.9（340 条，2026-12-16 查）；热食加面档", reviews:["Priority Pass 会员评分 3.9，共 340 条会员评价（2026-12-16 查）。"] },
+          { name:"凯撒国内休息室 V3", total:3, scores:{meal:2,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T1 国内出发安检后右转直行约 100 米，华为专卖店旁", hours:"08:30–20:30", meal:"冷食，无热餐", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：冷食，无热餐。", reviews:["网上评价：只有冷食，无热餐。"] },
+          { name:"凯撒接待处", total:2, scores:{meal:null,env:2,fac:2.5,loc:3.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T1 出发层，4 号门进入左拐或 3 号门进入右拐到贵宾接待处", hours:"05:30–20:30", meal:"餐食未核实", intro:"接待处不是休息室，只图快速安检。", basis:"网上审计（2026-12-16）：接待处非休息室，只图快速安检；餐食不打分。", reviews:["网上评价：接待处不是休息室，只图快速安检。"] },
+          { name:"凯撒国际休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检前", mealTag:null, landside:true, loc:"T1 安检前右侧，1 楼前台核销后上 2 楼", hours:"05:30–22:30", meal:"餐食未核实", intro:"在安检前；无网上证据，不打分，吃完还要过安检。", warn:"无网上实测证据，进厅前确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "大连",
+    airports: [
+      {
+        name: "大连周水子国际机场", code: "DLC",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内 <b>南航两舱</b> 第一、南航明珠第二，商旅 1 / 2 无正餐、商旅 3 无网上证据不打分；国际选 <b>南航国际明珠</b>，无正餐。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"南航两舱休息室", total:4, scores:{meal:4,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，乘电梯上行", hours:"以移动 APP 显示为准", meal:"正餐加面档，供餐时段未核实", intro:"国内首选。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.2（64 条，2026-12-16 查）；正餐加面档", reviews:["Priority Pass 会员评分 4.2，共 64 条会员评价（2026-12-16 查）。"] },
+          { name:"南航明珠休息室（国内）", total:3, scores:{meal:3,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，乘扶梯上行", hours:"以移动 APP 显示为准", meal:"餐食弱于两舱，供餐时段未核实", intro:"国内第二选。", basis:"Priority Pass 会员评分 3.1（18 条，2026-12-16 查）；餐食弱于两舱", reviews:["Priority Pass 会员评分 3.1，共 18 条会员评价（2026-12-16 查）。"] },
+          { name:"南航国际明珠休息室", total:3, scores:{meal:2,env:3,fac:3,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T1 国际出发安检后，23 号登机口对面", hours:"以移动 APP 显示为准", meal:"无正餐，按小吃预期", intro:"国际选它，位置好；无正餐，别指望吃饭。", basis:"Priority Pass 会员评分 2.7（58 条，2026-12-16 查）；无正餐", reviews:["Priority Pass 会员评分 2.7，共 58 条会员评价（2026-12-16 查）。","无正餐，别指望吃饭。"] },
+          { name:"商旅休息室 2", total:2.5, scores:{meal:2,env:2.5,fac:2.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，14 号登机口附近", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：无正餐，只休息。", reviews:["网上评价：无正餐，只休息。"] },
+          { name:"商旅休息室 1", total:2.5, scores:{meal:2,env:2.5,fac:2.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，14 号登机口附近", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：无正餐，只休息。", reviews:["网上评价：无正餐，只休息。"] },
+          { name:"商旅休息室 3", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，14 号登机口附近", hours:"以移动 APP 显示为准", meal:"无正餐", intro:"只休息，别指望吃饭。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "南宁",
+    airports: [
+      {
+        name: "南宁吴圩国际机场", code: "NNG",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "吃饭选 <b>F2-3</b>，休息选 <b>概念书屋（西，23 号登机口）</b>；东厅（13 号登机口）更弱。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"F2-3 贵宾休息室", total:3.5, scores:{meal:4,env:3,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，30 号安检通道左转 70 米", hours:"以移动 APP 显示为准", meal:"饭点热食，有牛肉面、米粉；无早餐正餐", intro:"吃饭选它，牛肉面和米粉是亮点。", warn:"供餐时段未官方核实，且无早餐正餐，进厅前确认。", basis:"网上审计（2026-12-16）：饭点热食牛肉面、米粉，无早餐正餐。", reviews:["网上评价：牛肉面和米粉是亮点，无早餐正餐。"] },
+          { name:"概念书屋（西）", total:3, scores:{meal:2,env:3.5,fac:2.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，23 号登机口斜对面", hours:"以移动 APP 显示为准", meal:"无热食", intro:"休息选它，23 号登机口斜对面；无热食。", basis:"网上审计（2026-12-16）：无热食，休息向；按截图位置对应 23 号登机口厅。", reviews:["网上评价：无热食，休息向。"] },
+          { name:"概念书屋（东）", total:2.5, scores:{meal:2,env:3,fac:2.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，13 号登机口旁", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，13 号登机口旁；无热食。", basis:"网上审计（2026-12-16）：无热食；按截图位置对应 13 号登机口厅。", reviews:["网上评价：无热食，只休息。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "南京",
+    airports: [
+      {
+        name: "南京禄口国际机场", code: "NKG",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国际选 <b>V7</b>；T2 国内选 <b>V6</b>、T1 只能 <b>V9</b>，两个都无热餐，别按正餐预期。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"V7 贵宾休息室", total:3.5, scores:{meal:3,env:3.5,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T2 国际出发安检后，乘电梯至 2 楼", hours:"以移动 APP 显示为准", meal:"冷热自助，供餐时段未核实", intro:"国际选它，但别按稳定正餐厅预期。", warn:"供餐时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 3.5（461 条，2026-12-16 查）；冷热自助，供餐时段未核实", reviews:["Priority Pass 会员评分 3.5，共 461 条会员评价（2026-12-16 查）。","别按稳定正餐厅预期。"] },
+          { name:"V6 贵宾休息室", total:3, scores:{meal:2,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，11 / 12 号登机口对面", hours:"以移动 APP 显示为准", meal:"无热餐；早餐时段 06:00–08:00 为实测", intro:"T2 国内选它，只休息，别按正餐预期。", basis:"网上审计（2026-12-16）：无热餐；早餐时段为实测。", reviews:["网上评价：无热餐，只休息，别按正餐预期。"] },
+          { name:"V9 贵宾休息室", total:3, scores:{meal:2,env:3.5,fac:3,loc:2.5}, type:"国内", side:"安检后", mealTag:false, loc:"T1 安检后右转 500 米，乘电梯", hours:"以移动 APP 显示为准", meal:"无热餐", intro:"T1 只能选它，无热餐，只休息。", basis:"Priority Pass 会员评分 3.3（183 条，2026-12-16 查）；无热餐", reviews:["Priority Pass 会员评分 3.3，共 183 条会员评价（2026-12-16 查）。","无热餐，只休息。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "郑州",
+    airports: [
+      {
+        name: "郑州新郑国际机场", code: "CGO",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内吃饭选 <b>南航两舱</b>，其次 <b>商务 2</b>（简餐菜少）；南航明珠、商务 1 只有小吃；国际优先 <b>1 号</b>。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"南航两舱休息室", total:4, scores:{meal:4,env:4,fac:4.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，217 号登机口附近", hours:"以移动 APP 显示为准", meal:"热自助，供餐时段未核实", intro:"国内首选。", warn:"限南航承运；供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：热自助；限南航承运。", reviews:["网上评价：热自助，国内首选；限南航承运。"] },
+          { name:"国际 1 号贵宾休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T2 国际出发安检后，262 号登机口对面", hours:"以移动 APP 显示为准", meal:"冷热餐", intro:"国际优先选它，有淋浴。", basis:"网上审计（2026-12-16）：冷热餐，有淋浴。", reviews:["网上评价：冷热餐，有淋浴。"] },
+          { name:"商务 2 号贵宾休息室", total:3.5, scores:{meal:3,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，234 号登机口对面", hours:"以移动 APP 显示为准", meal:"简餐三时段，菜少", intro:"国内第三选，简餐菜少。", basis:"Priority Pass 会员评分 3.5（22 条，2026-12-16 查）；简餐三时段，菜少", reviews:["Priority Pass 会员评分 3.5，共 22 条会员评价（2026-12-16 查）。","简餐三时段，菜少。"] },
+          { name:"南航明珠休息室", total:3, scores:{meal:2.5,env:3.5,fac:4,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，217 号登机口附近", hours:"以移动 APP 显示为准", meal:"只有小吃和啤酒，无热餐", intro:"国内备选，只有小吃啤酒，别指望吃饭。", basis:"网上审计（2026-12-16）：只有小吃和啤酒，无热餐。", reviews:["网上评价：只有小吃和啤酒，无热餐。"] },
+          { name:"国际 2 号贵宾休息室", total:3, scores:{meal:2.5,env:3.5,fac:3,loc:3.5}, type:"国际", side:"安检后", mealTag:null, loc:"T2 国际出发安检后，262 号登机口对面", hours:"以移动 APP 显示为准", meal:"热正餐未核实", intro:"国际备选。", warn:"与国际 1 号同址说法待核对，进厅前确认。", basis:"网上审计（2026-12-16）：热正餐未核实；与国际 1 号同址待核对。", reviews:["网上评价：热正餐未核实，与国际 1 号同址待核对。"] },
+          { name:"商务 1 号贵宾休息室", total:3, scores:{meal:2.5,env:3,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，242 号登机口对面", hours:"以移动 APP 显示为准", meal:"只有小吃，无正餐", intro:"国内第四选，只有小吃。", basis:"网上审计（2026-12-16）：只有小吃，无正餐。", reviews:["网上评价：只有小吃，无正餐。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "长春",
+    airports: [
+      {
+        name: "长春龙嘉国际机场", code: "CGQ",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "吃饭选 <b>15 号登机口对面头等舱</b>，27 号对面的拥挤；南航两厅无热餐，别指望。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国内头等舱休息室（15 号登机口对面）", total:3.5, scores:{meal:3.5,env:3.5,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，15 号登机口对面", hours:"以移动 APP 显示为准", meal:"冷热自助，供餐时段未核实", intro:"吃饭选它。", warn:"供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：冷热自助，供餐时段未核实。", reviews:["网上评价：冷热自助，吃饭选它。"] },
+          { name:"国内头等舱休息室（27 号登机口对面）", total:3, scores:{meal:3.5,env:3,fac:3,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，27 号登机口对面", hours:"以移动 APP 显示为准", meal:"冷热自助，供餐时段未核实", intro:"吃饭可选，高峰拥挤。", warn:"供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：冷热自助，高峰拥挤。", reviews:["网上评价：冷热自助，高峰拥挤。"] },
+          { name:"南航精英休息室", total:3, scores:{meal:2.5,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:null, loc:"T2 安检后，12 号登机口对面", hours:"以移动 APP 显示为准", meal:"小吃、饮料，热餐未核实", intro:"只休息，餐食别打包票。", warn:"热餐未核实，进厅前先问。", basis:"网上审计（2026-12-16）：小吃、饮料，热餐未核实。", reviews:["网上评价：小吃饮料，热餐未核实。"] },
+          { name:"南航两舱休息室", total:3, scores:{meal:2.5,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，13 号登机口对面", hours:"以移动 APP 显示为准", meal:"热餐暂停，只有小吃、饮料", intro:"只休息，别指望热餐。", warn:"热餐暂停供应。", basis:"网上审计（2026-12-16）：热食暂停供应，只有小吃、饮料。", reviews:["网上评价：热食暂停，只有小吃饮料。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "宁波",
+    airports: [
+      {
+        name: "宁波栎社国际机场", code: "NGB",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T2 选 <b>甬忆</b>；快速安检选 <b>VIP 商务</b>；T1 和国际别按正餐预期。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"T2 甬忆休息室", total:4, scores:{meal:3.5,env:4.5,fac:3.5,loc:3}, type:"国内", side:"安检后", mealTag:true, loc:"T2 安检后，222 号登机口右侧 2 层", hours:"08:30–19:00", meal:"热食简餐、冷热自助", intro:"T2 首选，环境最好；19:00 关门，晚班注意。", basis:"网上审计（2026-12-16）：热食简餐、冷热自助，环境最好；19:00 关门。", reviews:["网上评价：环境最好，热食简餐；19:00 关门，晚班注意。"] },
+          { name:"T1 头等舱候机室 2", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:null, loc:"T1 安检后右前方下楼，远机位 114–115 号登机口对面", hours:"06:30–22:00", meal:"正餐未核实", intro:"T1 唯一选择，别按正餐预期。", warn:"正餐未核实、编号对应待核实，进厅前先问。", basis:"网上审计（2026-12-16）：正餐未核实；编号对应待核实。", reviews:["网上评价：正餐未核实，编号对应待核实。"] },
+          { name:"国际头等舱候机室", total:3.5, scores:{meal:2.5,env:3.5,fac:3,loc:4}, type:"国际", side:"安检后", mealTag:null, loc:"T2 国际出发安检后直行 30 米", hours:"00:00–23:59", meal:"轻食，热菜说法冲突", intro:"国际唯一选择，别按正餐预期。", warn:"热菜说法冲突，进厅前确认。", basis:"Priority Pass 会员评分 3.5（88 条，2026-12-16 查）；热菜说法冲突", reviews:["Priority Pass 会员评分 3.5，共 88 条会员评价（2026-12-16 查）。","热菜说法冲突，别按正餐预期。"] },
+          { name:"T2 头等舱候机室 1", total:3, scores:{meal:2,env:2.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，218 号登机口斜对面", hours:"06:30–20:30", meal:"无正餐", intro:"只休息。", basis:"网上审计（2026-12-16）：无正餐，只休息。", reviews:["网上评价：无正餐，只休息。"] },
+          { name:"T2 头等舱候机室 3", total:3, scores:{meal:2,env:2.5,fac:2.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，215 号登机口斜对面", hours:"06:30–22:00", meal:"无正餐", intro:"只休息。", basis:"网上审计（2026-12-16）：无正餐，只休息。", reviews:["网上评价：无正餐，只休息。"] },
+          { name:"VIP 商务休息室", total:3, scores:{meal:2,env:3,fac:3,loc:3.5}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"T2 安检前，E01 号通道左侧", hours:"08:30–18:30", meal:"正餐未核实", intro:"图快速安检选它，别为吃饭去。", warn:"正餐未核实，进厅前先问。", basis:"网上审计（2026-12-16）：正餐未核实，图快速安检。", reviews:["网上评价：正餐未核实，图快速安检。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "沈阳",
+    airports: [
+      {
+        name: "沈阳桃仙国际机场", code: "SHE",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内选 <b>南航 V1</b>（面档馄饨），图安静选 <b>南航 V2</b>；国际选 <b>南航国际 VIP</b> 或 <b>国际头等舱</b>。南航厅承运限制进厅前确认。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"南航两舱休息室（V1）", total:4.5, scores:{meal:4,env:4,fac:4,loc:4.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，21 号登机口对面", hours:"06:00 – 南航航班结束", meal:"面档、馄饨、热菜", intro:"国内首选，面档馄饨是亮点。", warn:"航司服务，承运限制进厅前确认。", basis:"Priority Pass 会员评分 4.3（57 条，2026-12-16 查）；面档、馄饨、热菜", reviews:["Priority Pass 会员评分 4.3，共 57 条会员评价（2026-12-16 查）。","面档馄饨是亮点，国内首选。"] },
+          { name:"南航明珠精英会员休息室（V2）", total:3.5, scores:{meal:3.5,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，21 号登机口对面北 25 米进走廊乘电梯上行", hours:"06:00 – 南航航班结束", meal:"热食，午餐约 11:30–13:30；无面档", intro:"图安静选它。", warn:"航司服务，承运限制进厅前确认。", basis:"网上审计（2026-12-16）：热食，无面档；图安静。", reviews:["网上评价：图安静，热食无面档。"] },
+          { name:"南航国际 VIP 休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:true, loc:"T3 安检后右转 50 米，免税店斜对面", hours:"最早航班 – 航班结束", meal:"热菜，供餐时段未核实", intro:"国际另一选择。", warn:"航司服务，承运限制和供餐时段进厅前确认。", basis:"网上审计（2026-12-16）：热菜，供餐时段未核实。", reviews:["网上评价：热菜，供餐时段未核实。"] },
+          { name:"国际头等舱休息室", total:3.5, scores:{meal:3,env:4,fac:3.5,loc:3}, type:"国际", side:"安检后", mealTag:true, loc:"T3 通过出入境事务检查后右转", hours:"08:15–16:10", meal:"正餐", intro:"国际选它。", basis:"网上审计（2026-12-16）：正餐；开放时间短。", reviews:["网上评价：有正餐，开放时间短。"] },
+          { name:"机场易登机休息室", total:3, scores:{meal:2.5,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后右转直行至麦当劳，乘电梯上楼右侧", hours:"06:00–21:00", meal:"热食 17:00 开饭", intro:"非南航国内吃饭可选，17:00 开饭；餐食一般。", basis:"网上审计（2026-12-16）：热食 17:00 开饭，餐食一般。", reviews:["网上评价：17:00 开饭，餐食一般。"] },
+          { name:"头等舱休息室（28 号登机口）", total:3, scores:{meal:2,env:2.5,fac:2.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T3 安检后，28 号登机口对面", hours:"06:00–21:00", meal:"仅软饮，无热食", intro:"只休息，只有软饮。", basis:"Priority Pass 会员评分 4.0（62 条，2026-12-16 查）；仅软饮，无热食", reviews:["Priority Pass 会员评分 4.0，共 62 条会员评价（2026-12-16 查）。","只有软饮，无热食。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "南昌",
+    airports: [
+      {
+        name: "南昌昌北国际机场", code: "KHN",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "国内 <b>A 指廊</b> 只有零食、全球通不含热食，<b>C 指廊</b> 无餐食证据未打分；国际选 <b>国际头等舱</b>；龙逸行无网上证据、只图快速安检。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国际头等舱休息室", total:3, scores:{meal:3,env:2.5,fac:3.5,loc:4}, type:"国际", side:"安检后", mealTag:true, loc:"T1 国际出发安检后，102 号登机口对面", hours:"08:00–22:00", meal:"热食：07:00–09:00、11:00–15:30、16:30–20:00", intro:"国际选它，有淋浴；环境一般。", basis:"Priority Pass 会员评分 2.6（10 条，2026-12-16 查）；热食分时段，环境一般", reviews:["Priority Pass 会员评分 2.6，共 10 条会员评价（2026-12-16 查）。","环境一般，有淋浴。"] },
+          { name:"头等舱休息室（A 指廊）", total:3, scores:{meal:2,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 二层候机大厅安检后左转 20 米", hours:"航班前 90 分钟 – 航班结束", meal:"零食，全球通不含热食", intro:"只休息，别指望吃饭。", basis:"Priority Pass 会员评分 3.6（94 条，2026-12-16 查）；全球通不含热食", reviews:["Priority Pass 会员评分 3.6，共 94 条会员评价（2026-12-16 查）。","全球通不含热食，只有零食。"] },
+          { name:"头等舱休息室（C 指廊）", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检后", mealTag:null, loc:"T2 安检后，222 号登机口旁", hours:"航班前 90 分钟 – 航班结束", meal:"餐食未核实（无餐食证据）", intro:"无餐食证据，暂不打分；吃饭先问清再核销。", warn:"热食未核实，进厅前先问当天有没有热食。", basis:"无网上实测证据，未核实不打分。" },
+          { name:"龙逸行赣商俱乐部休息厅", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T2 安检前，2 号门正对面", hours:"航班前 90 分钟 – 航班结束", meal:"零食，无热食", intro:"无网上实测证据，不打分；只图快速安检，别为吃饭去。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "太原",
+    airports: [
+      {
+        name: "太原武宿国际机场", code: "TYN",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T1 吃饭选 <b>头等舱公务舱（105 号登机口）</b> 热自助面档，休息选 <b>海翼轩</b>（热早餐汤面）；T2 自助收费、国际付费，进厅前问清。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"头等舱公务舱休息室（T2）", total:3.5, scores:{meal:3,env:3.5,fac:3.5,loc:4.5}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，203 号登机口对面", hours:"05:30–22:30", meal:"自助为收费口径，正餐付费", intro:"T2 休息选它。", warn:"正餐收费口径，别按免费正餐预期，进厅前问清。", basis:"Priority Pass 会员评分 4.0（70 条，2026-12-16 查）；自助收费口径", reviews:["Priority Pass 会员评分 4.0，共 70 条会员评价（2026-12-16 查）。","自助是收费口径，别按免费正餐预期。"] },
+          { name:"海翼轩休息室", total:3.5, scores:{meal:3.5,env:3,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，2 楼 101 号登机口附近", hours:"航班起飞前 90 分钟 – 最晚航班", meal:"热早餐、汤面", intro:"T1 休息选它，有热早餐和汤面。", warn:"航司服务，承运限制进厅前确认。", basis:"网上审计（2026-12-16）：热早餐、汤面。", reviews:["网上评价：有热早餐和汤面。"] },
+          { name:"头等舱公务舱休息室（T1）", total:3.5, scores:{meal:3.5,env:3,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，105 号登机口对面", hours:"05:30–22:30", meal:"热自助加面档", intro:"T1 吃饭选它，热自助加面档。", basis:"网上审计（2026-12-16）：热自助加面档。", reviews:["网上评价：热自助加面档，T1 吃饭选它。"] },
+          { name:"国际头等舱休息室", total:3, scores:{meal:2,env:3.5,fac:3,loc:4}, type:"国际", side:"安检后", mealTag:false, loc:"T2 国际出发安检后，212 号登机口旁", hours:"05:30–22:30", meal:"冷热自助，额外收费口径", intro:"国际唯一选择。", warn:"餐食额外收费口径，进厅前问清收费。", basis:"网上审计（2026-12-16）：冷热自助为付费口径。", reviews:["网上评价：餐食付费，进厅前问清收费。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "厦门",
+    airports: [
+      {
+        name: "厦门高崎国际机场", code: "XMN",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T4 国内选 <b>国内头等舱</b> 并落热食时段；T3 国内只有小吃，休息选 <b>21 号口嘉宾</b>；国际选 <b>国际头等舱</b>。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国内头等舱候机室（T4）", total:4.5, scores:{meal:4,env:4.5,fac:4,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T4 安检内左侧上楼", hours:"04:30 – 航班结束", meal:"热食自助加面档；晚餐 17:30 开餐（实测）", intro:"T4 国内首选，落热食时段去。", basis:"Priority Pass 会员评分 4.3（174 条，2026-12-16 查）；热食自助加面档，晚餐 17:30 开餐为实测", reviews:["Priority Pass 会员评分 4.3，共 174 条会员评价（2026-12-16 查）。","热食自助加面档，落时段去。"] },
+          { name:"国际头等舱候机室（T3）", total:4, scores:{meal:3.5,env:4,fac:4,loc:3.5}, type:"国际", side:"安检后", mealTag:null, loc:"T3 国际出发安检后，17 号登机口楼上", hours:"07:00–20:30", meal:"食物、酒水，热食时段未核实", intro:"国际选它，有淋浴。", warn:"热食时段未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.1（865 条，2026-12-16 查）；有淋浴，热食时段未核实", reviews:["Priority Pass 会员评分 4.1，共 865 条会员评价（2026-12-16 查）。","有淋浴，热食时段未核实。"] },
+          { name:"嘉宾候机室（T3，21 号登机口附近）", total:3, scores:{meal:2,env:3,fac:3,loc:2.5}, type:"国内", side:"安检后", mealTag:false, loc:"T3 安检后，21 号登机口附近", hours:"09:00–18:00", meal:"小吃，无热食", intro:"只休息，开放时间短。", basis:"Priority Pass 会员评分 3.0（110 条，2026-12-16 查）；小吃，无热食", reviews:["Priority Pass 会员评分 3.0，共 110 条会员评价（2026-12-16 查）。","小吃无热食，开放时间短。"] },
+          { name:"嘉宾候机室（6 号登机口旁）", total:2.5, scores:{meal:2,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T3 安检后，6 号登机口旁", hours:"06:00–21:00", meal:"小吃，无热食", intro:"T3 国内休息选它，别指望吃饭。", basis:"Priority Pass 会员评分 2.4（209 条，2026-12-16 查）；小吃，无热食", reviews:["Priority Pass 会员评分 2.4，共 209 条会员评价（2026-12-16 查）。","小吃无热食，只休息。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "福州",
+    airports: [
+      {
+        name: "福州长乐国际机场", code: "FOC",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T1 国内选 <b>国内头等舱</b> 并落热食时段；国际选 <b>国际头等舱</b>，热食未核实；德人在安检前，快速安检未核实。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"国内头等舱休息室", total:4, scores:{meal:4,env:4,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"T1 安检后，8 号登机口对面乘电梯上三楼", hours:"航班前 90 分钟 – 航班结束", meal:"热食：06:30–09:00、11:00–13:00、17:00–19:00", intro:"T1 国内吃饭选它，卡热食时段去。", basis:"Priority Pass 会员评分 4.4（2026-12-16 查）；热食分时段供应", reviews:["Priority Pass 会员评分 4.4（2026-12-16 查）。","热食分时段，卡时段去。"] },
+          { name:"国际头等舱休息室", total:4, scores:{meal:3.5,env:"3.5 暂定",fac:3.5,loc:3.5}, type:"国际", side:"安检后", mealTag:null, loc:"T2 国际出发，三层高架桥 22 号门进入，边检后右转约 175 米", hours:"06:00–20:45", meal:"轻食，热食未核实", intro:"国际唯一选择，餐食别打包票。", warn:"热食未核实，进厅前确认。", basis:"Priority Pass 会员评分 4.2（222 条，2026-12-16 查）；环境分暂定，热食未核实", reviews:["Priority Pass 会员评分 4.2，共 222 条会员评价（2026-12-16 查）。","热食未核实，餐食别打包票。"] },
+          { name:"德人商务会员服务中心", total:3, scores:{meal:2,env:3,fac:3.5,loc:2.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T1 出发大厅（安检外）F 区，F05 值机柜台对面", hours:"06:00–21:00", meal:"冷食，无热食", intro:"在安检前，有按摩椅；快速安检未核实，别为吃饭去。", warn:"快速安检通道未核实，进厅前确认。", basis:"网上审计（2026-12-16）：冷食无热食；快速安检未核实。", reviews:["网上评价：冷食无热食，快速安检未核实。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "贵阳",
+    airports: [
+      {
+        name: "贵阳龙洞堡国际机场", code: "KWE",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "T3 吃饭选 <b>T3 两舱</b>（只有单篇 2023 实测），休息选 <b>南航明珠精英</b>；T2 右侧头等舱全球通无热食保障；国际厅未核实不打分。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"T3 两舱休息室", total:3.5, scores:{meal:4,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，407 号登机口对面下扶梯", hours:"以移动 APP 显示为准", meal:"饭点热餐，非饭点现煮粉面", intro:"T3 吃饭首选，非饭点也有现煮粉面。", basis:"单篇实测（2023 年）：饭点热餐、非饭点现煮粉面；证据单薄，总分封顶。", reviews:["只有单篇 2023 年实测：饭点热餐、非饭点现煮粉面，证据单薄。"] },
+          { name:"南航明珠精英休息室", total:3.5, scores:{meal:3.5,env:4,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，407 号登机口对面扶梯下一层", hours:"以移动 APP 显示为准", meal:"热食、牛肉面，供餐时段未核实", intro:"T3 休息选它，环境更好。", warn:"供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：热食、牛肉面，供餐时段未核实。", reviews:["网上评价：环境好，热食牛肉面时段未核实。"] },
+          { name:"头等舱 / 公务舱休息室（T3）", total:3.5, scores:{meal:3,env:3,fac:3.5,loc:4}, type:"国内", side:"安检后", mealTag:true, loc:"T3 安检后，407 号登机口扶梯处", hours:"以移动 APP 显示为准", meal:"南航两舱自助，供餐时段未核实", intro:"T3 备选。", warn:"餐食证据不足、供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：南航两舱自助说法，餐食证据不足。", reviews:["网上评价：餐食证据不足，进厅前确认。"] },
+          { name:"头等舱休息室（T2 右侧）", total:3, scores:{meal:2.5,env:3.5,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:null, loc:"T2 安检后，扶梯上二楼右侧", hours:"以移动 APP 显示为准", meal:"热食明档，全球通无热食保障", intro:"T2 选右侧这个厅。", warn:"全球通无热食保障，进厅前先问当天餐食。", basis:"网上审计（2026-12-16）：全球通无热食保障。", reviews:["网上评价：全球通无热食保障，先问清再核销。"] },
+          { name:"T2 嘉宾区", total:2.5, scores:{meal:1.5,env:2.5,fac:2.5,loc:4}, type:"国内", side:"安检后", mealTag:false, loc:"T2 安检后，扶梯上二楼左侧", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，别指望吃饭；T2 吃饭去右侧头等舱。", basis:"网上审计（2026-12-16）：无热食，只休息。", reviews:["网上评价：无热食，只休息。"] },
+          { name:"头等舱休息室（T3 国际）", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检后", mealTag:null, loc:"T3 国际出发安检后，417 号登机口旁", hours:"以移动 APP 显示为准", meal:"未核实", intro:"餐食和设施全部未核实，不打分。", warn:"进厅前先确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "珠海",
+    airports: [
+      {
+        name: "珠海金湾国际机场", code: "ZUH",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "按登机指廊就近选；<b>A 区</b> 自助时段口径冲突，<b>VIP</b> 在安检前图快速安检，别按正餐预期。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"A 区贵宾休息室", total:3, scores:{meal:3,env:3,fac:3,loc:4}, type:"国内", side:"安检后", mealTag:null, loc:"T1 安检后左侧", hours:"以移动 APP 显示为准", meal:"自助 11:00–13:00、17:00–19:00 口径冲突，正餐未核实", intro:"按指廊就近选，别按正餐预期。", warn:"自助时段口径冲突，进厅前先问。", basis:"Priority Pass 会员评分 3.1（74 条，2026-12-16 查）；自助时段口径冲突", reviews:["Priority Pass 会员评分 3.1，共 74 条会员评价（2026-12-16 查）。","自助时段说法冲突，进厅前先问。"] },
+          { name:"B 区贵宾休息室", total:3, scores:{meal:2,env:3.5,fac:2.5,loc:4}, type:"国内", side:"安检后", mealTag:null, loc:"T1 安检后，B11 号登机口旁", hours:"以移动 APP 显示为准", meal:"小吃、饮料，正餐未核实", intro:"按指廊就近选，别按正餐预期。", warn:"正餐未核实，进厅前先问。", basis:"网上审计（2026-12-16）：小吃饮料，正餐未核实。", reviews:["网上评价：小吃饮料，正餐未核实。"] },
+          { name:"VIP 休息室", total:3, scores:{meal:2,env:3,fac:3.5,loc:2.5}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"T1 安检前，问询台右侧", hours:"以移动 APP 显示为准", meal:"小吃、茶饮，无正餐", intro:"图快速安检选它，别为吃饭去。", basis:"网上审计（2026-12-16）：小吃茶饮，无正餐，图快速安检。", reviews:["网上评价：无正餐，图快速安检。"] }
+        ]
+      }
+    ]
+  },
+  {
+    city: "揭阳",
+    airports: [
+      {
+        name: "揭阳潮汕国际机场", code: "SWA",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "乘南航选 <b>南航两舱 / 明珠</b>；非南航选 <b>109 号两舱休息室</b>，实测评价一般；2 号无网上证据、不打分。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"南航两舱休息室", total:3.5, scores:{meal:3.5,env:3.5,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"安检后，A20 号登机口附近", hours:"以移动 APP 显示为准", meal:"热食", intro:"乘南航选它。", warn:"南航厅承运限制进厅前确认。", basis:"网上审计（2026-12-16）：热食；南航厅承运限制进厅前确认。", reviews:["网上评价：有热食，承运限制先确认。"] },
+          { name:"南航明珠休息室", total:3.5, scores:{meal:3.5,env:3,fac:3.5,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"安检后，A20 号登机口附近", hours:"以移动 APP 显示为准", meal:"热食、潮汕粉面，供餐时段未核实", intro:"南航备选，潮汕粉面是亮点。", warn:"限南航承运；供餐时段未核实，进厅前确认。", basis:"网上审计（2026-12-16）：热食、潮汕粉面，供餐时段未核实；限南航承运。", reviews:["网上评价：潮汕粉面是亮点，时段未核实。"] },
+          { name:"两舱休息室", total:3, scores:{meal:3,env:3.5,fac:3,loc:3.5}, type:"国内", side:"安检后", mealTag:true, loc:"安检后，109 号登机口乘电梯上 3 楼", hours:"以移动 APP 显示为准", meal:"正餐：早餐 06:30–09:00、午餐 11:00–14:00、晚餐 17:00–20:00", intro:"非南航可选，飞客实测评价一般；三餐时段明确。", basis:"飞客实测（2023-10-08）：评价一般；三餐时段明确。", reviews:["飞客实测（2023-10-08）：评价一般。","三餐时段明确：早 06:30–09:00、午 11:00–14:00、晚 17:00–20:00。"] },
+          { name:"2 号贵宾休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国内", side:"安检前", mealTag:null, landside:true, loc:"安检前，5 号入口外侧", hours:"以移动 APP 显示为准", meal:"正餐未核实", intro:"在安检前；无网上实测证据，不打分，餐食别打包票。", warn:"无网上实测证据，进厅前确认餐食和接待条件。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  },
+  {
+    city: "济南",
+    airports: [
+      {
+        name: "济南遥墙国际机场", code: "TNA",
+        verified: "2026-12-16",
+        source: "名单来源：全球通出行礼遇截图（2026-12-16）",
+        reco: "四个厅都没有正餐；<b>6 号</b> 小食相对齐全，休息选它（名称待核对）；国际 <b>10 号</b> 无网上证据、不打分。",
+        footnotes: ["全球通剩余次数和满客状态以移动 APP 实时显示为准，进厅前先在 APP 里确认名单。"],
+        lounges: [
+          { name:"6 号贵宾休息室", total:3, scores:{meal:2,env:3.5,fac:3.5,loc:3}, type:"国内", side:"安检前", mealTag:false, landside:true, loc:"安检前，5 号门对面", hours:"以移动 APP 显示为准", meal:"零食、泡面，无正餐", intro:"小食相对齐全，休息选它；有快速安检。吃完还要过安检。", warn:"厅名待核对，进厅前按移动 APP 确认。", basis:"网上审计（2026-12-16）：零食、泡面，无正餐；名称待核对。", reviews:["网上评价：小食相对齐全，无正餐；厅名待核对。"] },
+          { name:"国内 4 号贵宾休息室", total:2.5, scores:{meal:2,env:3,fac:2.5,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"安检后，16 号登机口对面", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：无热食，只休息。", reviews:["网上评价：无热食，只休息。"] },
+          { name:"国内 1 号贵宾休息室", total:2.5, scores:{meal:2,env:2.5,fac:2,loc:3.5}, type:"国内", side:"安检后", mealTag:false, loc:"安检后，12 号登机口对面", hours:"以移动 APP 显示为准", meal:"无热食", intro:"只休息，别指望吃饭。", basis:"网上审计（2026-12-16）：无热食，只休息。", reviews:["网上评价：无热食，只休息。"] },
+          { name:"国际 10 号贵宾休息室", total:null, scores:{meal:null,env:null,fac:null,loc:null}, type:"国际", side:"安检后", mealTag:false, loc:"T1 国际出发安检后，36 号登机口对面", hours:"以移动 APP 显示为准", meal:"小吃、饮料，无正餐", intro:"国际唯一选择；无网上实测证据，不打分，按小食预期。", basis:"无网上实测证据，未核实不打分。" }
+        ]
+      }
+    ]
+  }
+];
+
+
+var state = { city: 0, airport: 0, filter: "all", query: "" };
+var FILTERS = [
+  { key: "all", label: "全部" },
+  { key: "国内", label: "国内" },
+  { key: "国际", label: "国际" },
+  { key: "meal", label: "管正餐" }
+];
+var SCORE_LABELS = [["meal","餐食"],["env","环境"],["fac","设施"],["loc","位置"]];
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+function starsHTML(v){
+  var pct = (v / 5 * 100).toFixed(0);
+  return '<span class="stars" aria-hidden="true">★★★★★<span class="fill" style="width:' + pct + '%">★★★★★</span></span>' +
+    '<div class="stars-num">' + v.toFixed(1) + ' <span class="of">/ 5 星</span></div>';
+}
+function currentAirport(){
+  return DATA[state.city].airports[state.airport];
+}
+function matchFilter(l){
+  if (state.filter === "all") return true;
+  if (state.filter === "meal") return l.mealTag;
+  return l.type === state.filter;
+}
+
+function cityMatches(c, q){
+  if (!q) return true;
+  if (c.city.toLowerCase().indexOf(q) > -1) return true;
+  return c.airports.some(function(a){
+    return a.name.toLowerCase().indexOf(q) > -1 || a.code.toLowerCase().indexOf(q) > -1;
+  });
+}
+function matchedAirportIndex(c, q){
+  if (!q) return 0;
+  for (var i = 0; i < c.airports.length; i++){
+    var a = c.airports[i];
+    if (a.name.toLowerCase().indexOf(q) > -1 || a.code.toLowerCase().indexOf(q) > -1) return i;
+  }
+  return 0;
+}
+function visibleCities(){
+  var q = state.query.trim().toLowerCase();
+  var out = [];
+  DATA.forEach(function(c, i){ if (cityMatches(c, q)) out.push(i); });
+  return out;
+}
+
+function renderSidebar(){
+  var q = state.query.trim().toLowerCase();
+  var visible = visibleCities();
+  var cityHTML = "";
+  visible.forEach(function(i){
+    var c = DATA[i];
+    var n = c.airports.reduce(function(s,a){ return s + a.lounges.length; }, 0);
+    cityHTML += '<button class="city-btn" data-city="' + i + '" aria-pressed="' + (i === state.city) + '">' +
+      '<span>' + esc(c.city) + '</span><span class="cnt">' + c.airports.length + ' 个机场 · ' + n + ' 个厅</span></button>';
+  });
+  if (!visible.length){
+    cityHTML = '<p class="search-empty">没有找到“' + esc(state.query.trim()) + '”。<br>换个城市名、机场名或三字代码试试。</p>';
+  }
+  document.getElementById("cityList").innerHTML = cityHTML;
+  document.getElementById("searchHint").textContent = q
+    ? "找到 " + visible.length + " 个城市"
+    : "共 " + DATA.length + " 个城市";
+  document.getElementById("searchClear").classList.toggle("show", !!state.query);
+
+  var apHTML = "";
+  DATA[state.city].airports.forEach(function(a, i){
+    var meals = a.lounges.filter(function(l){ return l.mealTag; }).length;
+    var landMeals = a.lounges.filter(function(l){ return l.mealTag && l.landside; }).length;
+    var mealText = '管正餐 ' + meals + ' 个' + (landMeals ? '（含安检前 ' + landMeals + ' 个）' : '');
+    apHTML += '<button class="airport-btn" data-airport="' + i + '" aria-pressed="' + (i === state.airport) + '">' +
+      '<span class="an">' + esc(a.name) + '（' + esc(a.code) + '）</span>' +
+      '<span class="am">' + a.lounges.length + ' 个可用厅 · ' + mealText + '<br>核实于 ' + esc(a.verified) + '</span></button>';
+  });
+  document.getElementById("airportList").innerHTML = apHTML;
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-city]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.city = +btn.getAttribute("data-city");
+      state.airport = matchedAirportIndex(DATA[state.city], state.query.trim().toLowerCase());
+      state.filter = "all";
+      renderAll();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("[data-airport]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.airport = +btn.getAttribute("data-airport");
+      state.filter = "all";
+      renderAll();
+      closeDrawer();
+    });
+  });
+}
+
+function cardHTML(l, idx){
+  var badges = '<span class="badge">' + esc(l.type) + '出发</span>' +
+    '<span class="badge' + (l.landside ? " land" : "") + '">' + esc(l.side) + '</span>' +
+    (l.mealTag === null ? '<span class="badge">餐食未核实</span>' : l.mealTag ? '<span class="badge meal">管正餐</span>' : '<span class="badge">无正餐</span>');
+  var starBlock = (l.total === null)
+    ? '<div class="unrated">未核实，不打分</div>'
+    : starsHTML(l.total);
+  var scores = SCORE_LABELS.map(function(pair){
+    var v = l.scores[pair[0]];
+    if (v === null || v === undefined){
+      return '<div class="score"><div class="sl"><span>' + pair[1] + '</span></div><div class="un">未核实</div></div>';
+    }
+    if (typeof v === "string"){
+      return '<div class="score"><div class="sl"><span>' + pair[1] + '</span></div><div class="un">' + esc(v) + '</div></div>';
+    }
+    return '<div class="score"><div class="sl"><span>' + pair[1] + '</span><b>' + v.toFixed(1) + '</b></div>' +
+      '<div class="track"><div class="bar" style="width:' + (v/5*100) + '%"></div></div></div>';
+  }).join("");
+  return '<article class="card">' +
+    '<div class="card-top"><h2 class="card-name"><span class="rank">第 ' + (idx+1) + ' 名</span>' + esc(l.name) + '</h2>' +
+    '<div class="stars-wrap">' + starBlock + '</div></div>' +
+    '<div class="badges">' + badges + '</div>' +
+    '<dl class="facts">' +
+      '<dt>位置</dt><dd>' + esc(l.loc) + '</dd>' +
+      '<dt>开放</dt><dd>' + esc(l.hours) + '</dd>' +
+      '<dt>餐食</dt><dd>' + esc(l.meal) + '</dd>' +
+    '</dl>' +
+    '<p class="intro">' + esc(l.intro) + '</p>' +
+    (l.warn ? '<div class="warn-box">' + esc(l.warn) + '</div>' : '') +
+    '<div class="scores">' + scores + '</div>' +
+    (l.reviews && l.reviews.length
+      ? '<button class="rev-btn" aria-expanded="false">网上评价（' + l.reviews.length + ' 条）<span class="arr">▾</span></button>' +
+        '<div class="rev-box" hidden>' +
+        l.reviews.map(function(r){ return '<p class="rev-item">' + esc(r) + '</p>'; }).join("") +
+        '</div>'
+      : '') +
+    '<p class="basis">评分依据：' + esc(l.basis) + '</p>' +
+  '</article>';
+}
+
+function renderContent(){
+  var a = currentAirport();
+  var shown = a.lounges.filter(matchFilter);
+  var filterHTML = FILTERS.map(function(f){
+    return '<button class="filter-btn" data-filter="' + f.key + '" aria-pressed="' + (state.filter === f.key) + '">' + f.label + '</button>';
+  }).join("");
+  var cards = shown.length
+    ? shown.map(function(l){ return cardHTML(l, a.lounges.indexOf(l)); }).join("")
+    : '<div class="empty">这个筛选下没有厅。</div>';
+  var notes = a.footnotes.map(function(n){ return '<p>' + esc(n) + '</p>'; }).join("");
+
+  document.getElementById("content").innerHTML =
+    '<div class="airport-head"><h1>' + esc(DATA[state.city].city) + ' · ' + esc(a.name) + '</h1>' +
+    '<div class="meta">全球通可用 ' + a.lounges.length + ' 个厅 · ' + esc(a.source) + ' · 按星级从高到低排</div></div>' +
+    '<div class="reco"><div class="rk">推荐结论</div><div class="rt">' + a.reco + '</div></div>' +
+    '<div class="filters">' + filterHTML + '<span class="filter-count">显示 ' + shown.length + ' / ' + a.lounges.length + ' 个</span></div>' +
+    '<div class="cards">' + cards + '</div>' +
+    '<div class="footnotes">' + notes +
+      '<p class="src">名单只列全球通出行礼遇截图内的厅（天津截图 2026-12-01，其余 2026-12-16）；只列 3 个厅及以上机场。' +
+      '星级按网上真实搜索评定：官方、航司、银行指引，飞客实测，Priority Pass 会员评分，每张卡都注明评分依据，点「网上评价」可展开评价概括；' +
+      '无网上实测证据的厅不打分。星级不是官方评级，进厅前以移动 APP 名单和现场公示为准。</p></div>';
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"), function(btn){
+    btn.addEventListener("click", function(){
+      state.filter = btn.getAttribute("data-filter");
+      renderContent();
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll(".rev-btn"), function(btn){
+    btn.addEventListener("click", function(){
+      var box = btn.nextElementSibling;
+      var open = box.hidden;
+      box.hidden = !open;
+      btn.setAttribute("aria-expanded", String(open));
+      btn.querySelector(".arr").textContent = open ? "▴" : "▾";
+    });
+  });
+}
+
+function renderAll(){
+  renderSidebar();
+  renderContent();
+  document.getElementById("main").scrollTop = 0;
+}
+
+/* 手机端左侧栏收起 */
+var sidebar = document.getElementById("sidebar");
+var backdrop = document.getElementById("backdrop");
+var drawerBtn = document.getElementById("drawerBtn");
+function closeDrawer(){
+  sidebar.classList.remove("open");
+  backdrop.classList.remove("show");
+  drawerBtn.setAttribute("aria-expanded", "false");
+}
+drawerBtn.addEventListener("click", function(){
+  var open = sidebar.classList.toggle("open");
+  backdrop.classList.toggle("show", open);
+  drawerBtn.setAttribute("aria-expanded", String(open));
+});
+backdrop.addEventListener("click", closeDrawer);
+
+/* 城市搜索：按城市名、机场名、三字代码过滤 */
+var citySearch = document.getElementById("citySearch");
+var searchClear = document.getElementById("searchClear");
+citySearch.addEventListener("input", function(){
+  state.query = citySearch.value;
+  renderSidebar();
+});
+citySearch.addEventListener("keydown", function(e){
+  if (e.key === "Enter"){
+    var visible = visibleCities();
+    if (visible.length){
+      state.city = visible[0];
+      state.airport = matchedAirportIndex(DATA[state.city], state.query.trim().toLowerCase());
+      state.filter = "all";
+      renderAll();
+      closeDrawer();
+    }
+  } else if (e.key === "Escape"){
+    citySearch.value = "";
+    state.query = "";
+    renderSidebar();
+  }
+});
+searchClear.addEventListener("click", function(){
+  citySearch.value = "";
+  state.query = "";
+  renderSidebar();
+  citySearch.focus();
+});
+
+renderAll();
+</script>
+</body>
+</html>
